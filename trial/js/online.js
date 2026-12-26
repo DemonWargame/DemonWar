@@ -6,7 +6,7 @@ import { Host, Guest } from './net.js';
 import { Battle } from './battle.js';
 import { VS, CPUN, cpuTeam, cost, vsUnit } from './versus.js';
 import { M, CAP } from './data.js';
-import { S, opt, save, mon, team, cloud, cloudUse, cloudOff } from './save.js';
+import { S, opt, save, mon, team, cloud, cloudUse, cloudOff, cloudReady } from './save.js';
 import { Q, jobs } from './story.js';
 import { FIELDS, fieldQ, BOSSES, bossQ } from './field.js';
 import { th } from './thumbs.js';
@@ -14,11 +14,11 @@ import { ic, rankOf, RANKS } from './icons.js';
 export const on = true;
 const BN = window.BUILD === 'trial' ? 't' : 'f', AZ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code6 = () => { const a = crypto.getRandomValues(new Uint32Array(6)); return [...a].map(x => AZ[x % AZ.length]).join(''); }, wait = s => new Promise(r => setTimeout(r, s * 1000));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 10), J = s => { try { return JSON.parse(s); } catch { return null; } };
-let LAG = 0, A = null, db, auth, me = null, prof = null, st = 'wait', cut = [], up = false, fr = {}, rq = {}, iv = {}, pf = {}, onl = {}, room = null, ses = null, view = null, mm = null, err = '';
+let tuid = null, LAG = 0, A = null, db, auth, me = null, prof = null, st = 'wait', cut = [], up = false, fr = {}, rq = {}, iv = {}, pf = {}, onl = {}, room = null, ses = null, view = null, mm = null, err = '';
 const R = p => F.ref(db, p), sub = (p, f) => { const u = F.onValue(R(p), s => f(s.val(), s), () => { }); cut.push(u); return u; };
 export function init(a) {
   A = a; const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.FBTEST; LAG = test?.lag || 0; const app = F.initializeApp(test ? { ...CFG, databaseURL: `http://127.0.0.1:${test.port}?ns=${CFG.projectId}` } : CFG); db = F.getDatabase(app);
-  if (test) { F.connectDatabaseEmulator(db, '127.0.0.1', test.port, { mockUserToken: { sub: test.uid } }); if (!test.off) enter({ uid: test.uid }).catch(bad); else st = 'out'; } else { auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence], popupRedirectResolver: F.browserPopupRedirectResolver }); F.onAuthStateChanged(auth, u => { if (u && me?.uid !== u.uid) enter(u).catch(bad); else if (!u) exit(); }); }
+  if (test) { tuid = test.uid; F.connectDatabaseEmulator(db, '127.0.0.1', test.port, { mockUserToken: { sub: test.uid } }); if (!test.off) enter({ uid: test.uid }).catch(bad); else st = 'out'; } else { auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence], popupRedirectResolver: F.browserPopupRedirectResolver }); F.onAuthStateChanged(auth, u => { if (u && me?.uid !== u.uid) enter(u).catch(bad); else if (!u) exit(); }); }
   F.onValue(R('.info/connected'), s => { up = !!s.val(); if (up && me) hello(); draw(); });
 }
 const bad = e => { console.warn('online', e?.code || e?.message); st = 'err'; err = /permission/i.test(e?.code + e?.message) ? 'オンラインの準備が、まだ終わっていない' : 'つながらなかった。電波のいい所で、もう一度ためす'; draw(); };
@@ -30,7 +30,7 @@ async function enter(u) {
   sub('inv/' + u.uid, v => { const old = iv; iv = v || {}; for (const k in iv) if (iv[k] !== old[k] && fr[k]) A.toast(`${pf[k]?.name || 'フレンド'}からパーティの招待が来た(メニューのフレンド)`); draw(); }); syncProf(); draw();
 }
 function exit() { if (room) leaveRoom(); for (const c of cut) c(); cut = []; me = prof = null; fr = {}; rq = {}; iv = {}; pf = {}; onl = {}; st = 'out'; cloudOff(); draw(); }
-export async function login() { if (me) return friends(view0); if (!auth) return; st = 'wait'; draw(); try { const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await F.signInWithPopup(auth, p); } catch (e) { st = 'out'; A.toast(/popup-blocked/.test(e.code) ? 'ポップアップが止められた。ブラウザの設定で許可してほしい' : /closed|cancelled/.test(e.code) ? 'ログインをやめた' : /unauthorized-domain/.test(e.code) ? 'このページは、まだログインの許可がおりていない' : 'ログインできなかった'); draw(); } }
+export async function login() { if (me) return friends(view0); if (tuid) return enter({ uid: tuid }).catch(bad); if (!auth) return; st = 'wait'; draw(); try { const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await F.signInWithPopup(auth, p); } catch (e) { st = 'out'; A.toast(/popup-blocked/.test(e.code) ? 'ポップアップが止められた。ブラウザの設定で許可してほしい' : /closed|cancelled/.test(e.code) ? 'ログインをやめた' : /unauthorized-domain/.test(e.code) ? 'このページは、まだログインの許可がおりていない' : 'ログインできなかった'); draw(); } }
 async function logout() { try { await cloud.flush?.(); await F.remove(R('on/' + me.uid)); } catch { } exit(); if (auth) await F.signOut(auth); }
 const face = () => S.d.team.map(mon).filter(Boolean)[0]?.id || 1, rp = () => opt.cheat ? prof?.rp || 0 : S.d.rank.rp;
 export async function syncProf() { if (!me || !prof?.name) return; S.d.name = prof.name; const n = { ...prof, icon: face(), rp: rp() }; if (n.icon !== prof.icon || n.rp !== prof.rp) { prof = n; await F.set(R('prof/' + me.uid), n).catch(() => { }); } }
@@ -105,11 +105,33 @@ export const note = () => me ? '' : '<p style="font-size:12px">Googleでログ�
 const hm = t => new Date(t).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }), mark = () => cloud.fail ? '<span class="bad">まだ保存できていない。自動でやり直している。</span>' : cloud.saved ? `最後に保存した時刻 ${hm(cloud.saved)}` : '保存の準備をしている。';
 cloud.mark = () => { const e = document.querySelector('#svm'); if (e) e.innerHTML = mark(); };
 export const signed = () => !!me;
+// ログイン中なら、アカウントのデータを読み終わるまで待つ
+export const settled = async () => { for (let i = 0; i < 80 && me && st === 'in' && !cloudReady(); i++) await wait(.1); };
+// ---- タイトルの「つづきから」: Googleでログインして、アカウントのデータで始める ----
+let rs = 0;
+export async function resume(h) {
+  const id = ++rs, box = (t, b = '') => { A.open('つづきから', `<div class="pn"><p>${t}</p>${b ? `<div class="row">${b}</div>` : ''}</div>`); A.bind({ gg: () => { tried = true; login(); }, lo: () => { rs++; A.shut(); h.go(); }, nw: () => { rs++; A.shut(); h.fresh(); }, re: () => location.reload() }); };
+  const lo = () => tried && S.d.box.length ? '<button data-a="lo">今回はログインせず、この端末のデータで遊ぶ</button>' : ''; let old = '', tried = false;
+  while (id === rs) {
+    const k = cloud.found ? 'ask' : me && st === 'in' ? cloudReady() ? 'ok' : 'load' : st;
+    if (k === 'ok' && S.d.box.length) { rs++; A.shut(); h.go(); return; }
+    if (k !== old) {
+      old = k; if (k === 'err') tried = true;
+      if (k === 'ask') cloud.on?.();
+      else if (k === 'ok') box('このアカウントには、まだデータがない。はじめから遊ぶと、このアカウントに自動で保存される。', '<button class="go" data-a="nw">はじめから遊ぶ</button>');
+      else if (k === 'load') box('データを読みこんでいる。');
+      else if (k === 'wait') box('Googleにつないでいる。', lo());
+      else if (k === 'err') box(err + '。', '<button class="go" data-a="re">ページを開き直す</button>' + lo());
+      else box('つづきから遊ぶには、Googleアカウントでのログインが必要。一度ログインすれば、次からはすぐに始められる。', '<button class="go" data-a="gg">Googleでログイン</button>' + lo());
+    }
+    await wait(.12); if (id === rs && k !== 'ask' && !cloud.found && !A.shown('つづきから')) { rs++; return; }
+  }
+}
 export const saveBox = () => `<p style="font-size:13px">${me ? `Googleアカウントに自動で保存している。何もしなくてよい。別の端末でも、同じアカウントでログインすれば続きから遊べる。<br><b id="svm">${mark()}</b>` : 'Googleでログインすると、自動で保存され、別の端末でも続きから遊べる。'}</p><div class="row"><button class="go" data-a="gg">${me ? 'アカウントとフレンド' : 'Googleでログイン'}</button></div>`;
 // ---- フレンド画面 ----
 let view0 = null; const lamp = o => `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${o ? '#58e070' : '#807870'}"></i>`;
 export function friends(b) { view0 = typeof b === 'function' ? b : b?.back || view0; view = 1; paint(); }
-function draw() { if (view && A?.shown('フレンド') && !/INPUT/.test(document.activeElement?.tagName)) paint(); }
+function draw() { A?.auth?.(!!me); if (view && A?.shown('フレンド') && !/INPUT/.test(document.activeElement?.tagName)) paint(); }
 function paint() {
   const back = () => { view = null; view0 ? view0() : A.shut(); }; if (!me) { A.open('フレンド', `<div class="pn"><p>${st === 'wait' ? 'つないでいる。' : st === 'err' ? err : 'Googleでログインすると、友達との対戦、協力クエスト、別の端末への引きつぎが使える。Googleの名前やメールは、ほかの人には見えない。'}</p><div class="row"><button class="go" data-a="in">Googleでログイン</button></div></div>`); A.bind({ in: () => login(), x: back }); return; }
   if (!prof?.name) { A.open('フレンド', `<div class="pn"><h3>プレイヤー名を決める</h3><p>フレンドや対戦相手に見える名前。本名は使わないほうがいい。10文字まで。</p><input id="nm" maxlength="10" placeholder="プレイヤー名" autocomplete="off"><div class="row"><button class="go" data-a="nm">これにする</button></div>${st === 'err' ? `<p>${err}</p>` : ''}</div>`); A.bind({ nm: () => setName(document.querySelector('#nm').value), x: back }); return; }

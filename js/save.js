@@ -28,10 +28,14 @@ let doc = null, busy = false, again = false; export const cloud = { state: 'な�
 // オンライン専用ページの保存先(Googleアカウント)。別の端末で進んだときは、どちらで続けるかを聞く
 let net = null, pt = 0; const NKEY = KEY + '-who';
 export async function cloudUse(a) {
-  cloudOff(); const n = net = { ...a, last: 0, ready: false }; const v = await a.get(); if (net !== n) return; const o = v && (() => { try { return fix(JSON.parse(v.json)); } catch { return null; } })(); n.last = v?.at || 0; cloud.saved = n.last; cloud.fail = false; const who = rd(NKEY), mine = real?.at || 0, stale = who && who !== a.uid; n.ready = true;
-  if (o && (stale || o.at > mine + 1000)) { if (!mine || !real?.box?.length) { real = o; wr(KEY, real); wr(NKEY, a.uid); cloud.loaded?.(); } else { cloud.found = o; cloud.on?.(); } } else { wr(NKEY, a.uid); netPush(1); }
+  cloudOff(); const n = net = { ...a, last: 0, ready: false }; const v = await a.get(); if (net !== n) return; const o = v && (() => { try { return fix(JSON.parse(v.json)); } catch { return null; } })(); n.last = v?.at || 0; cloud.saved = n.last; cloud.fail = false; const who = rd(NKEY), stale = who && who !== a.uid;
+  // 前に別のアカウントで遊んでいた端末: その人のデータを混ぜない。念のため別の名前で残しておく
+  if (stale && real?.box?.length) { wr(KEY + '-bak', real); real = fresh(); wr(KEY, real); if (!o) wr(NKEY, a.uid); }
+  const mine = real?.at || 0; n.ready = true;
+  if (o && (who !== a.uid ? o.at !== mine : o.at > mine + 1000)) { if (!mine || !real?.box?.length) { real = o; wr(KEY, real); wr(NKEY, a.uid); cloud.loaded?.(); } else { cloud.found = o; cloud.on?.(); } } else { wr(NKEY, a.uid); netPush(1); }
   a.watch(v => { if (net !== n || !n.ready || !v || v.at <= n.last || cloud.found) return; const o = (() => { try { return fix(JSON.parse(v.json)); } catch { return null; } })(); n.last = v.at; if (o && o.at !== real?.at) { cloud.found = o; cloud.on?.(); } });
 }
+export const cloudReady = () => !!net?.ready;
 export function cloudOff() { clearTimeout(pt); pt = 0; net = null; cloud.found = null; cloud.saved = 0; cloud.fail = false; }
 function netPush(now) { if (!net?.ready || cloud.found || !real?.at) return; if (!now) { pt ||= setTimeout(() => { pt = 0; netPush(1); }, 4000); return; } clearTimeout(pt); pt = 0; const n = net, at = real.at; if (at <= n.last) return; const old = n.last; n.last = at; return n.set({ at, json: JSON.stringify(real) }).then(() => { if (net === n) { cloud.saved = Date.now(); cloud.fail = false; cloud.mark?.(); } }, () => { if (net === n) { cloud.fail = true; cloud.mark?.(); } if (n.last === at) n.last = old; if (net === n) pt ||= setTimeout(() => { pt = 0; netPush(1); }, 20000); }); }
 cloud.flush = () => netPush(1); addEventListener('visibilitychange', () => { if (document.hidden) netPush(1); }); addEventListener('pagehide', () => netPush(1));
