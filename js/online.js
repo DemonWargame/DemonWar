@@ -102,7 +102,10 @@ async function seek(k, cpu) {
 }
 const note_ = t => { const e = document.querySelector('#mmN'); if (e && t) e.textContent = t; }, wait_ = t => { view = null; A.open('出発の準備', `<div class="pn" style="text-align:center"><p id="mmN">${t}。</p></div>`, { close: false }); A.bind({}); };
 export const note = () => me ? '' : '<p style="font-size:12px">Googleでログインすると、ほかのプレイヤーと対戦できる。</p>';
-export const saveBox = () => `<p style="font-size:13px">${me ? 'Googleアカウントに自動で保存している。別の端末でも、同じアカウントでログインすれば続きから遊べる。' : 'Googleでログインすると、自動で保存され、別の端末でも続きから遊べる。'}</p><div class="row"><button class="go" data-a="gg">${me ? 'アカウントとフレンド' : 'Googleでログイン'}</button></div>`;
+const hm = t => new Date(t).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }), mark = () => cloud.fail ? '<span class="bad">まだ保存できていない。自動でやり直している。</span>' : cloud.saved ? `最後に保存した時刻 ${hm(cloud.saved)}` : '保存の準備をしている。';
+cloud.mark = () => { const e = document.querySelector('#svm'); if (e) e.innerHTML = mark(); };
+export const signed = () => !!me;
+export const saveBox = () => `<p style="font-size:13px">${me ? `Googleアカウントに自動で保存している。何もしなくてよい。別の端末でも、同じアカウントでログインすれば続きから遊べる。<br><b id="svm">${mark()}</b>` : 'Googleでログインすると、自動で保存され、別の端末でも続きから遊べる。'}</p><div class="row"><button class="go" data-a="gg">${me ? 'アカウントとフレンド' : 'Googleでログイン'}</button></div>`;
 // ---- フレンド画面 ----
 let view0 = null; const lamp = o => `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${o ? '#58e070' : '#807870'}"></i>`;
 export function friends(b) { view0 = typeof b === 'function' ? b : b?.back || view0; view = 1; paint(); }
