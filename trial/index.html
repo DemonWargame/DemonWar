@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>妖魔大戦 体験版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.BUILD='trial'</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="touch"></div>
+  <div id="hud" hidden>
+    <div id="party"></div>
+    <div id="foes"></div>
+    <div id="tgt" hidden><b></b><i><u></u><s></s></i></div>
+    <div id="mini"><canvas width="236" height="236"></canvas><small>地図</small></div>
+    <div id="goal"><b></b><span></span></div>
+    <button id="pause" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="turnL" class="turn" aria-label="視点を左へ"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg></button>
+    <button id="turnR" class="turn" aria-label="視点を右へ"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg></button>
+    <button id="bossB" hidden>ボス</button>
+    <button id="goHome" hidden>家へ帰る</button>
+    <button id="food"><b></b>おにぎり</button>
+    <div id="stick"><i></i></div>
+    <div id="acts">
+      <button id="bE" class="act"><b></b><i class="si"></i><span>属性</span><em></em></button>
+      <button id="bK" class="act"><b></b><i class="si"></i><span>技</span><em></em></button>
+      <button id="bS" class="act"><b></b><i class="si"></i><span>強</span><em></em></button>
+      <button id="bD" class="act"><b>回避</b><em></em></button>
+      <button id="bW" class="act big"><svg viewBox="0 0 64 64"><path d="M12 8c4 18 8 30 16 46C22 40 18 24 20 8zM28 6c2 18 6 32 14 48-4-15-6-30-4-48zM46 8c-1 16 1 30 8 42 0-14 0-28 0-42z"/></svg></button>
+    </div>
+    <button id="ride" hidden>軍曹に話しかける</button>
+    <div id="tip"></div><div id="bar" hidden><b></b><i><u></u></i></div><div id="quiz" hidden></div>
+    <div id="last"></div><div id="shout"></div><div id="count"></div><div id="ink"></div><div id="hurt"></div><div id="flash"></div>
+  </div>
+  <div id="cinema"><i></i><i></i><div id="bname"><b></b><span></span></div></div>
+  <div id="homehud" hidden></div>
+  <div id="bigmap" hidden></div>
+  <div id="title" hidden></div>
+  <div id="sheet" hidden></div>
+  <div id="say" hidden><div id="sayP"></div><div id="box"><b id="who"></b><p id="line"></p><i></i></div><button id="skip">会話をとばす</button></div>
+  <div id="wipe"></div>
+  <div id="toast" role="status"></div>
+  <div id="load"><b id="loadT">準備中</b><i><u id="loadB"></u></i><p id="loadH"></p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body></html>

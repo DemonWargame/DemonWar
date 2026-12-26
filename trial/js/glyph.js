@@ -1,0 +1,11 @@
+// 召喚の呪文。番号から決まる、意味ありげな線の集まり(画数はだいたい3〜6)
+import { rng } from './layout.js';
+import { M } from './data.js';
+const P = 6.28318;
+export function glyph(id) {
+  const m = M[id], R = rng(id * 131 + 17), S = [], n = 2 + m.rar, arc = (x, y, r, a, b, k = 26) => Array.from({ length: k + 1 }, (_, i) => { const t = a + (b - a) * i / k; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), line = (...p) => { const o = []; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j <= 9; j++) o.push([p[i][0] + (p[i + 1][0] - p[i][0]) * j / 9, p[i][1] + (p[i + 1][1] - p[i][1]) * j / 9]); return o; };
+  const a0 = R() * P; S.push(({ f: () => { const o = []; for (let i = 0; i <= 40; i++) { const t = i / 40 * P * 1.6; o.push([Math.cos(a0 + t) * (.12 + t * .034), Math.sin(a0 + t) * (.12 + t * .034)]); } return o; }, w: () => Array.from({ length: 41 }, (_, i) => [-.42 + i * .021, Math.sin(i / 40 * P * 1.5 + a0) * .14]), e: () => line(...[0, 1, 2, 3, 4].map(i => [Math.cos(a0 + i * P / 4) * .4, Math.sin(a0 + i * P / 4) * .4])), t: () => line([-.3, -.42], [.12, -.08], [-.12, .06], [.3, .42]), d: () => arc(0, 0, .4, a0, a0 + P * .72), b: () => line(...[0, 1, 2, 3].map(i => [Math.cos(a0 + i * P / 3) * .42, Math.sin(a0 + i * P / 3) * .42])) })[m.el]());
+  for (let i = 1; i < n; i++) { const k = R() * 6 | 0, a = R() * P, x = Math.cos(a) * .2, y = Math.sin(a) * .2, r = .1 + R() * .14; S.push(k === 0 ? arc(x, y, r, a, a + P) : k === 1 ? line([x - r, y - r * 1.4], [x, y + r], [x + r, y - r * 1.4]) : k === 2 ? line([Math.cos(a) * .44, Math.sin(a) * .44], [Math.cos(a + 2.6) * .4, Math.sin(a + 2.6) * .4]) : k === 3 ? arc(x, y, r * 1.5, a, a + P * .55) : k === 4 ? line([x - r * 1.6, y], [x - r * .5, y - r], [x + r * .5, y + r], [x + r * 1.6, y]) : Array.from({ length: 25 }, (_, j) => { const t = j / 24 * P * 1.25; return [x + Math.cos(a + t) * (.04 + t * .022), y + Math.sin(a + t) * (.04 + t * .022)]; })); } return S;
+}
+// なぞった線の採点。0〜100
+export function score(G, D) { const g = G.flat(), d = D.flat(); if (!d.length) return 0; const near = (p, L, r) => L.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < r); const cov = g.filter(p => near(p, d, .05)).length / g.length, pre = d.filter(p => near(p, g, .055)).length / d.length; return Math.round(100 * Math.min(1, cov * 1.03) * (.35 + .65 * Math.min(1, pre * 1.04))); }
