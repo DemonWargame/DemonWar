@@ -23,7 +23,6 @@ const RAW = `
 26|バクスイ|d|S|heavy|1.5|headbutt swallow belly|夢まくら/breath/arc r4 a80/2.1/m|sleepfog dreampull snore|sink|1|悪い夢を吸いこみすぎて、いつも眠いバク。
 29|ナマケモノノケ|e|H|biped|1.4|slash slashB hammer|明日から本気/hammer/nova r2.8/2.3/p|slowmist mossheal lazyarm|sway|1|百年に一度だけ走るもののけ。前に走ったのは九十九年前。
 31|カミカクシカ|e|H|quad|1.65|headbutt gore stomp|神がくしの森/pray/nova r3.6/2/m|spiritorb rootrow vanishwood|warp|3|神社にすむ鹿。角の枝に、いなくなったものが掛かっている。
-34|ヌリカベンケイ|e|T|heavy|2.0|punchR punchL slam|仁王立ち落とし/slam/nova r3.4/2.5/p|wallrise bodyslam stonefist|shell|3|橋を守る塗り壁。仁王立ちのまま三年昼寝したことがある。
 35|チスイコウ|b|A|fly|1.15|bite wingslap talon|吸血らせん/dive/dash l6 w1.5/2.5/p|bloodsuck sonic batswarm|flutter|1|トマトジュースで満足できる、よくできたコウモリ。
 36|ムササビシイ|d|H|fly|1.1|wingslap flap peck|さびしい滑空/dive/dash l6 w1.6/2.1/p|glidecut lonelycry shadowheal|glide|1|ひとりで飛ぶのがさびしくて、すぐ誰かの顔に張りつく。
 37|サンショウオウ|w|T|quad|1.3|bite tailwhip press|王の水鉄砲/spit/line l7 w1.5/2.3/m|watergun mudpool kingwave|splash|2|沢の王さま。山椒の香りがするので、かくれてもばれる。
@@ -33,7 +32,6 @@ const RAW = `
 51|アズキアライグマ|e|H|biped|1.2|slash punchR flap|小豆しゃらしゃら/shake/arc r3.6 a100/2/m|beanshower beanmine washheal|splash|1|川で小豆を洗い続ける。洗ったあとは、おはぎにする。
 52|カマキリサメ|w|A|multi|1.6|slash slashB twin|鮫かま十文字/twin/star r3.4 w1.4 n2/2.7/p|crosscut sharkrush sickle|dash|3|カマキリとサメ。どちらに似ても腹ぺこ。
 53|オバケダラケ|d|S|hop|1.2|wobble press shake|おばけ行列/summon/homing n3 s6 d4/.8/m|ghostparade lonelycry sinkhand|sink|1|小さなおばけが集まって大きくなった。中でよくけんかしている。
-56|ゲンブク|e|T|heavy|2.0|headbutt stomp bite|北の地ひびき/stomp/nova r3.8/2.5/p|quakering shellspin stonepillar|shell|5|北を守る福の神の大亀。甲羅の苔はお守りになる。
 61|ヨミガエル|b|H|hop|1.2|press lunge punchR|黄泉がえり/spout/nova r3/2.1/m|soulcroak bloodpool tongue|sink|2|黄泉から帰ってきたカエル。ただいま、と言って帰っていく。
 66|ドラキュラッコ|b|H|swim|1.2|finslap bite finslap|貝割りブラッド/hammer/arc r2.8 a100/2.2/p|shellcrush bloodsuck wavelet|swimby|2|十字架より、わかめが切れる方がこわい吸血ラッコ。`;
 export const M = {}; for (const l of RAW.trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
@@ -41,6 +39,6 @@ export const IDS = Object.keys(M).map(Number);
 // 進化: もと→さき、必要なレベル、インク
 export const EVO = {"3": [41, 14, 5], "8": [21, 12, 4], "25": [24, 18, 6]};
 // 合成: 2体→1体
-export const FUSE = [[8, 35, 66], [7, 12, 51], [10, 22, 20], [2, 53, 61], [37, 34, 56]];
+export const FUSE = [[8, 35, 66], [7, 12, 51], [10, 22, 20], [2, 53, 61]];
 export const NPC = { 101: { name: 'リス軍曹', kind: 'biped', h: 1.5 }, 102: { name: 'トナー', kind: 'hop', h: 1.25 }, 103: { name: 'ニード', kind: 'biped', h: 1.35 }, 104: { name: 'ロウ', kind: 'biped', h: 1.7 }, 105: { name: 'ミラス', kind: 'biped', h: 1.75 } };
 export const BOSS = { 201: ['モリケズリ号', 't', 'multi', 5], 202: ['オオナマズ', 'w', 'swim', 4.4], 203: ['ヤマタノオロチョイ', 'w', 'snake', 6.4], };

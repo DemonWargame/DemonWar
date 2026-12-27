@@ -1,15 +1,15 @@
 // セーブ。端末のブラウザに保存し、使えるときは本人専用のクラウド控えも取る。チート中は別の入れ物を使う
-import { M, MAXLV, expNext, learned, GEAR } from './data.js';
+import { M, MAXLV, expNext, GEAR, roleOf } from './data.js';
 const T = window.BUILD === 'trial' ? 't' : '', KEY = 'riq2-save' + T, CKEY = 'riq2-cheat' + T, OKEY = 'riq2-opt' + T;
 const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, clone = x => JSON.parse(JSON.stringify(x));
-export const fresh = () => ({ v: 2, at: 0, uid: 1, prog: 0, gold: 0, box: [], team: [], teamR: [], team7: [], item: { scroll: 0, ink: 0, cink: 0, drug: 0, dango: 0, onigiri: 2 }, mat: {}, gi: {}, known: {}, gear: {}, seen: {}, words: {}, flags: {}, vs: [], rank: { rp: 0, w: 0, l: 0, hi: 0 }, name: '', bw: {}, fd: {}, plays: 0, time: 0, kills: 0 });
+export const fresh = () => ({ v: 2, v5: 1, at: 0, uid: 1, prog: 0, gold: 0, box: [], team: [], teamR: [], team7: [], item: { scroll: 0, ink: 0, cink: 0, drug: 0, dango: 0, onigiri: 2 }, mat: {}, gi: {}, rgi: {}, known: {}, gear: {}, seen: {}, words: {}, flags: {}, vs: [], rank: { rp: 0, w: 0, l: 0, hi: 0 }, name: '', bw: {}, fd: {}, plays: 0, time: 0, kills: 0 });
 export const opt = Object.assign({ bgm: .5, se: .7, q: 1, cam: 1, cheat: false, skip: false, god: false, onehit: false }, rd(OKEY) || {});
 if (T) opt.cheat = opt.skip = opt.god = opt.onehit = false;
 export const saveOpt = () => wr(OKEY, opt);
 function fix(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.box)) return null; const f = fresh(), o = { ...f, ...s, item: { ...f.item, ...s.item }, rank: { ...f.rank, ...s.rank } };
   o.box = o.box.filter(u => u && M[u.id]).map(u => ({ ...u, exp: +u.exp || 0, star: Math.max(0, Math.min(5, u.star | 0)), eq: { w: GEAR[u.eq?.w] ? u.eq.w : null, a: GEAR[u.eq?.a] ? u.eq.a : null }, lv: Math.min(MAXLV, Math.max(1, u.lv | 0)) }));
-  for (const k in o.item) o.item[k] = Math.max(0, o.item[k] | 0); o.gold = Math.max(0, o.gold | 0); o.prog = Math.max(0, o.prog | 0); const ids = new Set(o.box.map(u => u.u)); for (const [k, n] of [['team', 5], ['teamR', 5], ['team7', 7]]) o[k] = (o[k] || []).filter((i, j, a) => ids.has(i) && a.indexOf(i) === j).slice(0, n); if (!o.team.length) o.team = o.box.slice(0, 5).map(u => u.u); return o;
+  for (const k in o.item) o.item[k] = Math.max(0, o.item[k] | 0); o.gold = Math.max(0, o.gold | 0); o.prog = Math.max(0, o.prog | 0); const ids = new Set(o.box.map(u => u.u)); for (const [k, n] of [['team', 5], ['teamR', 5], ['team7', 7]]) o[k] = (o[k] || []).filter((i, j, a) => ids.has(i) && a.indexOf(i) === j).slice(0, n); if (!s.v5) { for (const u of o.box) u.sk = roleOf(u) === 'H' ? 'cure' : 'own'; o.rgi ||= {}; } for (const g of [o.gi, o.rgi]) for (const i in g) if (!((g[i] | 0) > 0) || !M[i]) delete g[i]; if (!o.team.length) o.team = o.box.slice(0, 5).map(u => u.u); return o;
 }
 let real = fix(rd(KEY)), box = fix(rd(CKEY));
 export const S = { get d() { return opt.cheat ? (box ||= clone(real || fresh())) : (real ||= fresh()); } };
@@ -18,7 +18,7 @@ export function setCheat(on) { opt.cheat = on; if (on) { box = clone(real || fre
 export function resetReal() { real = fresh(); wr(KEY, real); }
 let bad = false; export const saveBroken = () => bad;
 export function save() { S.d.at = Date.now(); bad = !(opt.cheat ? wr(CKEY, box) : wr(KEY, real)); if (!opt.cheat) push(); return !bad; }
-export function addMon(id, o = {}) { const d = S.d, u = { u: d.uid++, id, lv: 1, exp: 0, star: 0, eq: {}, ...o }; u.sk = learned(u)[0].k; d.box.push(u); d.seen[id] = 2; if (d.team.length < 5) d.team.push(u.u); return u; }
+export function addMon(id, o = {}) { const d = S.d, u = { u: d.uid++, id, lv: 1, exp: 0, star: 0, eq: {}, ...o }; if (!u.story && !u.rare && !u.iv) { const r = () => Math.round(90 + Math.random() * 20) / 100; u.iv = { hp: r(), atk: r(), def: r(), spd: r() }; } u.sk = roleOf(u) === 'H' ? 'cure' : 'own'; d.box.push(u); d.seen[id] = 2; if (d.team.length < 5) d.team.push(u.u); return u; }
 export const mon = i => S.d.box.find(u => u.u === i); export const team = (k = 'team') => S.d[k].map(mon).filter(Boolean);
 export function addExp(u, e) { let up = 0; if (u.lv >= MAXLV) return 0; u.exp += Math.round(e); while (u.lv < MAXLV && u.exp >= expNext(u.lv)) { u.exp -= expNext(u.lv); u.lv++; up++; } if (u.lv >= MAXLV) u.exp = 0; return up; }
 export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return 'RQ2.' + btoa(s); }
