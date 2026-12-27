@@ -1,4 +1,5 @@
 // 骨の動き。歩き方は体のつくりごと、攻撃と回避はモンスターごとに決めた型を使う
+import { Vector3, Quaternion } from 'three';
 import { G } from './gfx.js';
 // 型の書き方: 時刻 部位と角度... ; 時刻 ...  (0〜1で1回分。時刻の後の ! は一気に動く)
 // bx前かがみ by左右ひねり bz横だおし / px py pz ずれ / h=頭 a=両腕 r=右腕 l=左腕 f=前足 g=後ろ足 fr fl片前足 / t=しっぽ w=つばさ / sy回転 sx宙がえり sz横回転 sq伸びちぢみ j口
@@ -33,9 +34,17 @@ const sm = x => x * x * (3 - 2 * x);
 export const hitAt = n => { const k = parse(MV[n] || MV.headbutt).K.find(k => k.h); return k ? k.t : .5; };
 export const MOVES = Object.keys(MV);
 
-const fast = 1;
+const fast = 1, AX = new Vector3(), UP = new Vector3(0, 1, 0), Q1 = new Quaternion(), SIX = ['L', 'R', '2L', '2R', '3L', '3R'];
 export class Anim {
   constructor(m, kind, o = {}) { this.m = m; this.b = m.bones; this.kind = kind; this.o = o; this.ph = Math.random() * 6; this.a = null; this.w = 0; this.c = {}; this.ty = 0; this.tv = 0; this.ly = null; this.spd = 0; this.hitT = 0; this.sf = o.sf ?? 1; this.tails = Object.keys(this.b).filter(k => /^tail/.test(k)); this.legs = Object.keys(this.b).filter(k => /^leg/.test(k)); this.hasArm = !!(this.b.armL || this.b.armR); this.hasF = !!this.b.legFL; this.hd = Object.keys(this.b).filter(k => /^head/.test(k)); this.nk = Object.keys(this.b).filter(k => /^neck/.test(k)); this.arms = Object.keys(this.b).filter(k => /^arm\d/.test(k)); this.base = m.lean.position.clone(); }
+  // 触手: 根元から先へ波がおくれて伝わる。攻撃、移動、やられで大きくあばれる
+  tentacles(dt, mv, TN, g) { const T = G.t.value, S = Math.sin, b = this.b, want = Math.max(this.a ? 1 : 0, mv * .7, this.hitT > 0 ? 1 : 0); this.tk = (this.tk || 0) + (want - (this.tk || 0)) * Math.min(1, dt * (want > .5 ? 5 : 1.6)); const e = this.tk; this.tp = (this.tp || 0) + dt * (1 + e * 1.5); const P = this.tp;
+    for (const t of TN) { const f = .85 + .3 * ((t.i * .618) % 1), o = t.i * 2.4, lash = Math.pow(Math.max(0, S(P * .55 * f + o * 1.7)), 5); for (let j = 0; j < 5; j++) { const q = b[`tn${t.i}_${j}`]; if (!q) continue; const w = P * 1.5 * f - j * .95 + o, up = [.07, .05, .02, 0, 0][j] + (.05 + .045 * j) * (1 + .7 * e) * S(w) + lash * [.24, .17, .06, -.12, -.3][j] + e * [.10, .06, 0, -.05, -.1][j], side = (.06 + .055 * j) * (1 + .6 * e) * S(P * 1.12 * f - j * .8 + o * 1.3) - this.ty * .12; AX.set(t.s[0], 0, t.s[2]); q.quaternion.setFromAxisAngle(AX, -up).multiply(Q1.setFromAxisAngle(UP, side)); } } }
+  // 六本の腕: 1本ずつ速さも出番もちがう。攻撃では2、3本が大きく、残りはおくれて動く
+  sixArms(dt, fax) { const T = G.t.value, S = Math.sin, b = this.b, M = this.arm6 ||= {}; if (this.a !== this.a6) { this.a6 = this.a; if (this.a) { const r = Math.floor(Math.random() * 6); SIX.forEach((n, i) => { (M[n] ||= {}).k = [1.5, .25, .8, 1.35, .2, .6][(i + r) % 6]; }); } }
+    SIX.forEach((n, i) => { const a = b['arm' + n], f = b['fore' + n], h = b['hand' + n]; if (!a) return; const s = M[n] ||= {}, s2 = i % 2 ? -1 : 1, v = [.62, .83, .71, .97, .55, .89][i], o = i * 2.17, k = s.k ?? 1, r = Math.min(1, dt * [9, 4.5, 6.5, 3.6, 8, 5.2][i]); s.x = (s.x || 0) + (a.rotation.x * k - (s.x || 0)) * r; s.y = (s.y || 0) + (a.rotation.y * k - (s.y || 0)) * r; s.z = (s.z || 0) + (a.rotation.z * k - (s.z || 0)) * r; const ge = Math.pow(Math.max(0, S(T * v * .8 + o)), 4), gr = Math.pow(Math.max(0, S(T * v * 1.15 + o * 1.9)), 3);
+      a.rotation.set(s.x + .13 * S(T * v * 1.6 + o) - .30 * ge, s.y + .12 * S(T * v * 1.2 + o * 1.4), s.z + s2 * (.12 * S(T * v * 1.35 + o * .7) + .16 * ge)); f.rotation.set(s.x * .4 + .2 * S(T * v * 1.9 + o * 1.3) - .34 * ge, .16 * S(T * v * 1.5 + o), s2 * .16 * S(T * v * 1.7 + o * 2.1)); h.rotation.set(s.x * .25 + .26 * S(T * v * 2.3 + o * 1.7), .2 * S(T * v * 1.4 + o * .6), s2 * .24 * S(T * v * 2 + o * 1.1));
+      for (let j = 0; j < 4; j++) { const q = b['fg' + j + n], x = fax['fg' + j + n]; if (q) q.quaternion.setFromAxisAngle(AX.set(x[0], x[1], x[2]), .12 + .24 * S(T * v * 3.1 + o - j * .7) + .75 * gr); } }); }
   // 型を再生。t=長さ(秒)
   play(n, t, o = {}) { const s = MV[n] || DODGE[n]?.m || MV.headbutt; this.a = { p: parse(s), t: 0, d: t, amp: o.amp ?? 1, hold: o.hold, n }; }
   stop() { this.a = null; }
@@ -66,6 +75,8 @@ export class Anim {
     // しっぽは体の動きに遅れてついてくる
     const yaw = m.root.rotation.y; if (this.ly === null) this.ly = yaw; let dy = yaw - this.ly; this.ly = yaw; while (dy > 3.1416) dy -= 6.2832; while (dy < -3.1416) dy += 6.2832; const w = dt > 0 ? Math.max(-6, Math.min(6, (dy + (this.lsy !== undefined ? g('sy') - this.lsy : 0)) / dt)) : 0; this.lsy = g('sy'); this.tv += ((-w * .13 - this.ty) * 60 - this.tv * 9) * Math.min(dt, .033); this.ty += this.tv * Math.min(dt, .033); this.ty = Math.max(-1, Math.min(1, this.ty));
     for (const n of this.tails) { const i = parseInt(n[4]) || 1, s2 = n.endsWith('L') ? 1 : n.endsWith('R') ? -1 : 0; A(n, (.09 * S(T * 2.3 - i * .8 + s2) - .1 * mv + g('tx') * (i === 1 ? 1 : .4)), (.15 * S(T * 1.9 - i * .7 + s2 * .6) + (k === 'swim' || k === 'snake' ? .35 * S(p - i) * mv : .12 * S(p) * mv) + this.ty * (i === 1 ? .8 : .5) + g('ty') * (i === 1 ? .9 : .45)), s2 * .05 * S(T * 1.7)); } for (const n of ['x1', 'x2', 'mane', 'sack']) A(n, .04 * S(T * 2.6), 0, .04 * S(T * 2.2)); for (const n of ['x1L', 'x1R']) A(n, .1 * S(T * 2.6), 0, .06 * S(T * 2));
+    // 女神たち: ひじと手首は腕に少しおくれて動き、光輪はゆっくり回る
+    if (m.src?.god) { for (const n in b) if (n.startsWith('arm')) { const q = b[n].rotation, e = n.slice(3), s2 = n.endsWith('L') ? 1 : -1, w = S(T * 1.3 + s2 + (parseInt(e) || 0)); q.x = .62 * Math.tanh(q.x * .55 / .62); q.y *= .7; q.z = q.z * .7 + s2 * .035 * w; const f = b['fore' + e], h = b['hand' + e]; if (f) f.rotation.set(q.x * .35 + .05 * S(T * 1.3 - .7), q.y * .3, s2 * .06 * S(T * 1.3 - .6 + s2)); if (h) h.rotation.set(q.x * .2 + .07 * S(T * 1.3 - 1.4), 0, s2 * .08 * S(T * 1.3 - 1.2 + s2)); } if (b.x1) { const q = (b.armL.rotation.x + b.armR.rotation.x) * .11, p = b.x1.position, p0 = b.x1.userData.p0 ||= p.clone(), sy = b.armL.position.y, y = p0.y - sy, z = p0.z, c = Math.cos(q), s3 = S(q); for (const k of ['L', 'R']) { b['arm' + k].rotation.set(q, 0, 0); b['fore' + k]?.rotation.set(0, 0, 0); b['hand' + k]?.rotation.set(0, 0, 0); } p.set(p0.x, sy + y * c - z * s3, y * s3 + z * c); b.x1.rotation.x = 0; } if (m.src.tens) this.tentacles(dt, mv, m.src.tens, g); if (m.src.fax) this.sixArms(dt, m.src.fax); if (b.halo) { b.halo.rotation.z = T * .12; const k2 = 1 + .015 * S(T * 1.9); b.halo.scale.set(k2, k2, 1); } }
     // 体全体
     const H = m.h, sx = g('sx'), sz = g('sz'); L.rotation.order = 'YXZ'; L.rotation.set(rx * .8 + sx, ry + g('sy'), rz + sz); L.scale.set(1 - sq * .45, 1 + sq, 1 - sq * .45); let ox = 0, oy = 0, oz = 0; if (sx || sz) { const r = H * .42, cx = C(sx), s1 = S(sx), cz = C(sz), s2 = S(sz); oy = r - r * cx * cz; oz = -r * s1; ox = r * s2; } L.position.set(px * H + ox, Math.max(py, -.9) * H + oy, pz * H * (this.o.reach ?? .8) + oz);
   }

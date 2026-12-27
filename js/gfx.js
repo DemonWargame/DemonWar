@@ -36,7 +36,7 @@ c=pow(max(c,0.),vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.
   }
   draw(m, src, dst, k = 1) { m.uniforms.t.value = src.texture; if (m.uniforms.px) m.uniforms.px.value.set(k / src.width, k / src.height); this.quad.material = m; this.R.setRenderTarget(dst); this.R.render(this.qs, this.qc); }
   render(scene, cam = this.camera) {
-    const R = this.R; R.info.reset(); if (scene !== this.ls || !(this.sf++ & 1)) { R.shadowMap.needsUpdate = true; this.ls = scene; } R.setRenderTarget(this.rt); R.autoClear = true; R.render(scene, cam); this.calls = R.info.render.calls; this.tris = R.info.render.triangles; const C = this.chain; R.autoClear = false;
+    this.pre?.(); const R = this.R; R.info.reset(); if (scene !== this.ls || !(this.sf++ & 1)) { R.shadowMap.needsUpdate = true; this.ls = scene; } R.setRenderTarget(this.rt); R.autoClear = true; R.render(scene, cam); this.calls = R.info.render.calls; this.tris = R.info.render.triangles; const C = this.chain; R.autoClear = false;
     this.draw(this.mBright, this.rt, C[0]); for (let i = 1; i < C.length; i++) this.draw(this.mDown, C[i - 1], C[i]); for (let i = C.length - 1; i > 0; i--) this.draw(this.mUp, C[i], C[i - 1], .9);
     this.mOut.uniforms.b.value = C[0].texture; this.draw(this.mOut, this.rt, null); R.autoClear = true;
   }
