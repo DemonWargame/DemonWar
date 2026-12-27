@@ -8,7 +8,7 @@ export function serParts(base, lv, hard = 0) {
   return [
     P(0, { title: '女神戦', map: 'corridor', lv: Math.max(1, lv - 2), team: 'left', seed: 914, pre: base.pre || [] }, [{ id: 214, mul: 46, text: '' }]),
     P(1, { title: '', map: 'corridor', lv: Math.max(1, lv - 2), team: 'right', seed: 913 }, [{ id: 213, mul: 46, text: '' }]),
-    P(2, { ...(st ? { i: base.i, no: base.no, end: base.end, gift: base.gift, join: base.join, post: base.post } : { bossf: 217, title: '女神戦' }), title: '', map: 'throne', lv, team: 'seven', raid: 1, arena: 22, seed: 217, also: [204, 206, 208] }, [{ id: 215, mul: 14, am: .92, text: '' }, { id: 216, mul: 14, am: .92, text: '' }, { id: 217, mul: 16, am: .92, text: '' }])
+    P(2, { ...(st ? { i: base.i, no: base.no, end: base.end, gift: base.gift, join: base.join, post: base.post } : { bossf: 217, title: '女神戦' }), title: '', map: 'throne', lv, team: 'seven', raid: 1, arena: 22, seed: 217, also: [204, 206, 208] }, [{ id: 215, mul: 35, am: .92, text: '' }, { id: 216, mul: 35, am: .92, text: '' }, { id: 217, mul: 40, am: .92, text: '' }])
   ];
 }
 // いまの連戦。途中の結果は、最後まで勝つまでためておく
