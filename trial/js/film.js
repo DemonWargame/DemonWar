@@ -12,7 +12,7 @@ export class Film {
   constructor(B, b, shots, done) {
     Object.assign(this, { B, b, F: B.fx, L: B.L, S: shots, i: -1, t: 0, T: 0, done, sh: 0, own: [], h: b?.h || 6, al: B.allies.filter(u => u.hp > 0) }); const A = b ? { x: b.x, z: b.z } : { x: B.lead.x, z: B.lead.z - 8 }; this.o = A; this.y = B.L.h(A.x, A.z); this.a = Math.atan2(B.lead.x - A.x, B.lead.z - A.z); this.sa = Math.sin(this.a); this.ca = Math.cos(this.a);
     const q = B.g.grade; this.g0 = { exp: q.exp.value, sat: q.sat.value, con: q.con.value, vig: q.vig.value, blo: q.blo.value, blur: q.blur.value }; this.cam0 = B.g.camera; B.hk.cine?.(1); B.shots.length = 0; if (b) { b.sf0 = b.an.sf; b.hid = 0; }
-    if (B.raid && b) b.m.root.scale.setScalar(34 / b.h); this.al.forEach((u, i) => { B.cancel(u); u.sp = 0; const s = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0; this.set(u, s * 2.1, (B.raid ? 34 : 9.5) + Math.abs(s) * 1.1, Math.PI); });
+    if (B.raid && b) b.m.root.scale.setScalar(34 / b.h); B.quiet(); this.al.forEach((u, i) => { const s = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0; this.set(u, s * 2.1, (B.raid ? 34 : 9.5) + Math.abs(s) * 1.1, Math.PI); });
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'film'; X = cv.getContext('2d'); (document.getElementById('app') || document.body).append(cv); } cv.hidden = false; const W = B.g.W || 1280, H = B.g.H || 720; cv.width = W; cv.height = H; this.k = H / 720; this.W = W / this.k; this.x = X; const sb = this.sb = document.createElement('button'); sb.id = 'fskip'; sb.textContent = 'スキップ ▶▶'; sb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.skip(); }); cv.after(sb); this.next();
   }
   // ---- 位置 ----

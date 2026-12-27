@@ -28,13 +28,13 @@ export class Tutor {
   // 落ちてくる攻撃をよける。1回目は時間をほとんど止めて、押す瞬間を教える
   drill(need, first, head, text) {
     this.card(head, text, need); let T = null, w = 1.4; const D = first ? 1.5 : 1.35; return dt => {
-      const B = this.B, L = B.lead, d = this.d; d.hp = d.max; if (!T) { if ((w -= dt) > 0 || L.dv || B.slowT > 0) return; const a = ATK.h_chop; T = { t: 0, hp: L.hp, x: L.x, z: L.z, cue: 0, key: 0 }; d.an.play(a.mv, .9); B.drop(d, { ...a, eff: '' }, L.x, L.z, 2.1, D, 'f', { k: .45 }); this.hk.sfx('step'); return; }
-      T.t += Math.min(dt, .05) * (B.slowT > 0 ? B.slow : 1); const out = hyp(L.x - T.x, L.z - T.z) > 2.1 + L.r * .4; if (L.dv) T.key = 1; const left = D - T.t; if (first && !T.key && !out && left < .5) { if (!T.cue) { T.cue = 1; this.e.classList.add('now'); this.glow('dodge'); this.hk.tip('いまだ！「回避」を押す', 2); } B.slow = .03; B.slowT = .1; } if (T.cue && (T.key || out)) { if (T.cue < 2) { T.cue = 2; B.slowT = 0; this.e.classList.remove('now'); } }
-      if (left > -.25) return; const good = L.hp >= T.hp && (T.key || !first); L.hp = L.max; T = null; w = 1; if (good) { this.n++; this.card(head, text, need, this.n); this.hk.sfx('ok'); if (this.n >= need) this.ok('みごと！'); } else this.hk.tip(first ? '「回避」のボタンでよけよう。もう一度' : 'おしい！ 赤い光が満ちる前に、外へ出よう', 2);
+      const B = this.B, L = B.lead, d = this.d; d.hp = d.max; if (!T) { if ((w -= dt) > 0 || L.dv || B.slowT > 0) return; L.cd.d = 0; const a = ATK.h_chop; T = { t: 0, hp: L.hp, x: L.x, z: L.z, cue: 0, key: 0 }; d.an.play(a.mv, .9); B.drop(d, { ...a, eff: '' }, L.x, L.z, 2.1, D, 'f', { k: .45 }); this.hk.sfx('step'); return; }
+      T.t += Math.min(dt, .05) * (B.slowT > 0 ? B.slow : 1); const out = hyp(L.x - T.x, L.z - T.z) > 2.1 + L.r * .4; if (L.dv) T.key = 1; const left = D - T.t; if (first && !T.key && !out && left < .16) { if (!T.cue) { T.cue = 1; this.e.classList.add('now'); this.glow('dodge'); this.hk.tip('いまだ！「回避」を押す', 2); } B.slow = .03; B.slowT = .1; } if (T.cue && (T.key || out)) { if (T.cue < 2) { T.cue = 2; B.slowT = 0; this.e.classList.remove('now'); } }
+      if (left > -.25) return; const good = L.hp >= T.hp && (T.key || !first); L.hp = L.max; T = null; w = 1; if (good) { this.n++; this.card(head, text, need, this.n); this.hk.sfx('ok'); if (this.n >= need) this.ok('みごと！'); } else this.hk.tip(first ? '赤い光が満ちた瞬間に「回避」。もう一度' : 'おしい！ 光が満ちた瞬間によけるか、歩いて外へ出よう', 2);
     };
   }
-  dodge() { this.show('dodge'); this.glow('dodge'); return this.drill(2, 1, '回避する', '赤く光った場所には、すぐ攻撃が来る。「回避」を押すと、動いている向きへすばやくよける。'); }
-  dodge2() { return this.drill(2, 0, '自分でよける', 'こんどは自分の間合いで。歩いて外へ出てもいい。ぎりぎりで回避すると、しばらく攻撃が鋭くなる。'); }
+  dodge() { this.show('dodge'); this.glow('dodge'); return this.drill(2, 1, '回避する', '赤く光った場所には、すぐ攻撃が来る。光が満ちた瞬間に「回避」。早すぎても、おそすぎても当たってしまう。'); }
+  dodge2() { return this.drill(2, 0, '自分でよける', 'ぴったりよけると、弱攻撃が15秒間1.5倍の速さになる。外すと、次の回避まで3秒かかる。歩いて外へ出てもいい。'); }
   // 強攻撃: 2回当てる
   strong() { this.show('strong'); this.glow('strong'); const h = '強攻撃', t = `「強」は、ためて打つ重い一撃。いまは「${this.B.lead.sg.n}」。覚えた中から、家で選びなおせる。`; this.card(h, t, 2); let was = 0; const L = this.B.lead; L.cd.s = 0; return dt => { this.d.hp = this.d.max; const c = L.cd.s > .5; if (c && !was) { this.card(h, t, 2, ++this.n); this.hk.sfx('ok'); if (this.n >= 2) return this.ok('重い一撃！'); } was = c; if (c && L.cd.s < L.sg.cd - 1.4) L.cd.s = 0; }; }
   // 属性: まず絵で強い弱いを見せ、そのあと地と水の相手に当ててちがいを見てもらう
