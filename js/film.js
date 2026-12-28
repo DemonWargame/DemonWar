@@ -6,6 +6,7 @@ import { objMesh } from './objs.js';
 import { REEL } from './reel.js';
 import { GOD } from './godreel.js';
 import { opt, saveOpt } from './save.js';
+import { Clip, CLIPS } from './n/clip.js';
 export const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lp = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, eo = x => 1 - Math.pow(1 - cl(x), 3), ei = x => Math.pow(cl(x), 3), rr = (a, b) => a + (b - a) * Math.random();
 const MIN = '"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif', DELA = '"Dela Gothic One",sans-serif';
 let cv = null, X = null;
@@ -63,7 +64,7 @@ export class Film {
   }
 }
 // ボスのムービーを始める。台本がなければすぐ次へ
-export function playBoss(B, b, done) { const S = (B.raid && GOD[b.id]) || REEL[b.id]; if (!S) { done?.(); return null; } B.hk.bgm?.(null); return B.film = new Film(B, b, [...(B.q.ser === 0 ? [TITLE()] : []), ...S(b)], done, null, 'b' + b.id); }
+export function playBoss(B, b, done) { if (CLIPS[b.id]) { B.hk.cine?.(1); B.quiet(); return B.film = new Clip(document.getElementById('app'), b.id, () => { B.film = null; B.camSnap = 1; B.hk.cine?.(0); done?.(); }); } const S = (B.raid && GOD[b.id]) || REEL[b.id]; if (!S) { done?.(); return null; } B.hk.bgm?.(null); return B.film = new Film(B, b, [...(B.q.ser === 0 ? [TITLE()] : []), ...S(b)], done, null, 'b' + b.id); }
 
 // 連戦の始まりを告げる題字
 const TITLE = () => ({ d: 3.4, solo: 1, hideBoss: 1, bars: 0, in(f) { f.sfx('gong'); f.th = Array.from({ length: 26 }, (_, i) => [rr(0, 1), rr(0, .9), i % 3, rr(.6, 2.2)]); }, up(f, t) { if (f.on(1)) { f.sfx('boom'); f.sfx('beam'); } if (f.on(2.7)) f.sfx('snap'); }, ov(f, t) {

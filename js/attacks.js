@@ -1,5 +1,6 @@
 // 技。敵の技は100種類以上。 キー|名前|型|形|威力|属性|おまけ|ため(秒)
 // 形: arc扇 nova円 line直線 dash突進 proj弾 homing追う玉 lob落下 rain雨 ring広がる輪 donut外側だけ star放射 sweep回る光線 mark必中(回避で無効) chase追う柱 wave横長の波 pool床 fan扇状の線 spiral渦の弾 mine地雷 chain連鎖 boom往復 leap飛びかかり pull吸いこみ buff強化 heal回復 curse呪い summon呼ぶ
+import { ATK2 } from './n/mon.js';
 const RAW = `
 foxfire|狐火|cast|homing n3 s5 d5|.7|f|burn|1
 tailfan|しっぽ扇|tailwhip|fan n5 a100 l7 w1.1|1|f||1
@@ -204,4 +205,4 @@ a_ring|光輪とばし|throw|boom l11 r1.3|1|t||.8
 a_bless|祝福|pray|buff r10|0|g|atkup|1.1
 a_rain|光の羽|wingslap|proj n8 a160 s9 r.4|.6|t||.8`;
 export const parse = s => { const [k, ...p] = s.split(' '), o = { k }; for (const e of p) o[e[0]] = +e.slice(1); return o; };
-export const ATK = {}; for (const l of RAW.trim().split('\n')) { const [id, n, mv, pat, pow, el, eff, wind] = l.split('|'); ATK[id] = { id, n, mv, pat: parse(pat), pow: +pow, el, eff, wind: +wind }; }
+export const ATK = {}; for (const l of (RAW + '\n' + ATK2.trim()).trim().split('\n')) { const [id, n, mv, pat, pow, el, eff, wind] = l.split('|'); ATK[id] = { id, n, mv, pat: parse(pat), pow: +pow, el, eff, wind: +wind }; }

@@ -70,8 +70,8 @@ const inject = (s, kind, o) => {
  if(uDis>0.){float dn=n3(vP*14.);if(dn<uDis)discard;outgoingLight+=vec3(1.,.5,.15)*3.*smoothstep(uDis+.09,uDis,dn);}}\n#include <opaque_fragment>`);
 };
 export function bodyMat(kind, o) { const K = KIND[kind] || KIND.skin, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: K[0], metalness: K[1], side: T.DoubleSide, shadowSide: T.BackSide, envMapIntensity: 1 }); if (kind === 'ghost') { m.transparent = true; } m.onBeforeCompile = s => inject(s, kind, o); m.customProgramCacheKey = () => 'b' + kind; return m; }
-export function furMat(o, N, soft) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, alphaToCoverage: true, envMapIntensity: .9 }); o.n = { value: N };
+export function furMat(o, N, soft, map) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, ...(map ? { map } : {}), roughness: .92, metalness: 0, alphaToCoverage: true, envMapIntensity: .9 }); o.n = { value: N };
   m.onBeforeCompile = s => {
     s.uniforms.uN3 = NZ3; s.uniforms.uT = G.t; s.uniforms.uW = G.wind; s.uniforms.uRim = G.rim; s.uniforms.uRimK = G.rimK; s.uniforms.uS = o.s; s.uniforms.uN = o.n; s.uniforms.uDis = o.dis; s.uniforms.uTint = o.tint;
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vP;varying float vH;varying float vL;uniform float uS,uN,uT,uW;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -81,6 +81,6 @@ export function furMat(o, N, soft) {
  {vec3 q=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*vP*190.;float cl=n3(vP*vec3(24.,13.,24.));if(vH>.42+.8*cl)discard;q+=1.6*n3v(vP*21.);vec3 id=floor(q);float r=h3(id),r2=h3(id+31.);vec3 f=fract(q)-.5-(vec3(r,r2,h3(id+57.))-.5)*.3;float len=(.45+.55*r)*(.42+.8*cl);float d=mix(length(f),.3,smoothstep(.35,1.1,length(fwidth(q))));float w=.62*(1.-vH/len*.86);float a=smoothstep(w,w-.16,d)*step(vH,len);if(a<.06)discard;diffuseColor.a=a;diffuseColor.rgb*=mix(.62,1.08,pow(vH,.6))*(.9+.14*r2)*(.8+.3*cl);if(uDis>0.&&n3(vP*14.)<uDis)discard;}`)
       .replace('#include <opaque_fragment>', `{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5);vec3 wn=inverseTransformDirection(normal,viewMatrix);outgoingLight+=uRim*uRimK*fr*vH*(.4+.6*saturate(wn.y+.4))*(diffuseColor.rgb*.8+.2);outgoingLight=mix(outgoingLight,uTint.rgb,uTint.a);}\n#include <opaque_fragment>`);
     if (soft) s.fragmentShader = s.fragmentShader.replace('vP*190.', 'vP*230.').replace('w=.62*', 'w=.86*').replace('mix(.62,1.08', 'mix(.80,1.10').replace('(.9+.14*r2)*(.8+.3*cl)', '(.93+.12*r2)*(.86+.22*cl)');
-  }; m.customProgramCacheKey = () => soft ? 'fur2' : 'fur'; return m;
+  }; m.customProgramCacheKey = () => (soft ? 'fur2' : 'fur') + (map ? 'm' : ''); return m;
 }
 export function eyeMat(map, o, em) { const m = new T.MeshPhysicalMaterial({ map, roughness: .12, metalness: 0, clearcoat: .8, clearcoatRoughness: .06, envMapIntensity: 1.1, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: em ? 1.6 : .22 }); m.onBeforeCompile = s => { s.uniforms.uTint = o.tint; s.uniforms.uDis = o.dis; s.uniforms.uEye = o.eye; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uTint,uEye;uniform float uDis;\nvoid main() {\n if(uDis>.5)discard;').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,uEye.rgb*2.4,uEye.a);outgoingLight=mix(outgoingLight,uTint.rgb,uTint.a);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'eye'; return m; }

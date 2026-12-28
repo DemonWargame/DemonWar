@@ -1,6 +1,6 @@
 // セーブ。端末のブラウザに保存し、使えるときは本人専用のクラウド控えも取る。チート中は別の入れ物を使う
 import { M, MAXLV, expNext, GEAR, roleOf } from './data.js';
-const T = window.BUILD === 'trial' ? 't' : '', KEY = 'riq2-save' + T, CKEY = 'riq2-cheat' + T, OKEY = 'riq2-opt' + T;
+const T = window.BUILD === 'trial' ? 't' : window.BUILD === 'new' ? 'n' : '', KEY = 'riq2-save' + T, CKEY = 'riq2-cheat' + T, OKEY = 'riq2-opt' + T;
 const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, clone = x => JSON.parse(JSON.stringify(x));
 export const fresh = () => ({ v: 2, v5: 1, at: 0, uid: 1, prog: 0, gold: 0, box: [], team: [], teamR: [], team7: [], item: { scroll: 0, ink: 0, cink: 0, drug: 0, dango: 0, onigiri: 2 }, mat: {}, gi: {}, rgi: {}, known: {}, gear: {}, seen: {}, words: {}, flags: {}, vs: [], rank: { rp: 0, w: 0, l: 0, hi: 0 }, name: '', bw: {}, fd: {}, plays: 0, time: 0, kills: 0 });
 export const opt = Object.assign({ bgm: .5, se: .7, q: 1, cam: 1, cheat: false, skip: false, god: false, onehit: false }, rd(OKEY) || {});
