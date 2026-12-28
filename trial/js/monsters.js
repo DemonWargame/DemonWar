@@ -35,7 +35,9 @@ const RAW = `
 61|ヨミガエル|b|H|hop|1.2|press lunge punchR|黄泉がえり/spout/nova r3/2.1/m|soulcroak bloodpool tongue|sink|2|黄泉から帰ってきたカエル。ただいま、と言って帰っていく。
 66|ドラキュラッコ|b|H|swim|1.2|finslap bite finslap|貝割りブラッド/hammer/arc r2.8 a100/2.2/p|shellcrush bloodsuck wavelet|swimby|2|十字架より、わかめが切れる方がこわい吸血ラッコ。`;
 export const M = {}; for (const l of RAW.trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
-export const IDS = Object.keys(M).map(Number);
+// 401〜430 は11章からのざこ敵。体験版には出ない
+export const isFoe = i => i > 400 && i < 431, FOES = [];
+export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i));
 // 進化: もと→さき、必要なレベル、インク
 export const EVO = {"3": [41, 14, 5], "8": [21, 12, 4], "25": [24, 18, 6]};
 // 合成: 2体→1体
