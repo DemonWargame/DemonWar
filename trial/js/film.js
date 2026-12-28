@@ -5,15 +5,16 @@ import { EC, C } from './fx.js';
 import { objMesh } from './objs.js';
 import { REEL } from './reel.js';
 import { GOD } from './godreel.js';
+import { opt, saveOpt } from './save.js';
 export const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lp = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, eo = x => 1 - Math.pow(1 - cl(x), 3), ei = x => Math.pow(cl(x), 3), rr = (a, b) => a + (b - a) * Math.random();
 const MIN = '"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif', DELA = '"Dela Gothic One",sans-serif';
 let cv = null, X = null;
 export class Film {
-  constructor(B, b, shots, done) {
-    Object.assign(this, { B, b, F: B.fx, L: B.L, S: shots, i: -1, t: 0, T: 0, done, sh: 0, own: [], h: b?.h || 6, al: B.allies.filter(u => u.hp > 0) }); const A = b ? { x: b.x, z: b.z } : { x: B.lead.x, z: B.lead.z - 8 }; this.o = A; this.y = B.L.h(A.x, A.z); this.a = Math.atan2(B.lead.x - A.x, B.lead.z - A.z); this.sa = Math.sin(this.a); this.ca = Math.cos(this.a);
+  constructor(B, b, shots, done, at, key) {
+    Object.assign(this, { B, b, F: B.fx, L: B.L, S: shots, i: -1, t: 0, T: 0, done, sh: 0, own: [], h: b?.h || 6, al: B.allies.filter(u => u.hp > 0) }); const A = at || (b ? { x: b.x, z: b.z } : { x: B.lead.x, z: B.lead.z - 8 }); this.o = A; this.y = B.L.h(A.x, A.z); this.a = at ? 0 : Math.atan2(B.lead.x - A.x, B.lead.z - A.z); this.sa = Math.sin(this.a); this.ca = Math.cos(this.a);
     const q = B.g.grade; this.g0 = { exp: q.exp.value, sat: q.sat.value, con: q.con.value, vig: q.vig.value, blo: q.blo.value, blur: q.blur.value }; this.cam0 = B.g.camera; B.hk.cine?.(1); B.shots.length = 0; if (b) { b.sf0 = b.an.sf; b.hid = 0; }
     if (B.raid && b) b.m.root.scale.setScalar(34 / b.h); B.quiet(); this.al.forEach((u, i) => { const s = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0; this.set(u, s * 2.1, (B.raid ? 34 : 9.5) + Math.abs(s) * 1.1, Math.PI); });
-    if (!cv) { cv = document.createElement('canvas'); cv.id = 'film'; X = cv.getContext('2d'); (document.getElementById('app') || document.body).append(cv); } cv.hidden = false; const W = B.g.W || 1280, H = B.g.H || 720; cv.width = W; cv.height = H; this.k = H / 720; this.W = W / this.k; this.x = X; const sb = this.sb = document.createElement('button'); sb.id = 'fskip'; sb.textContent = 'スキップ ▶▶'; sb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.skip(); }); cv.after(sb); this.next();
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'film'; X = cv.getContext('2d'); (document.getElementById('app') || document.body).append(cv); } cv.hidden = false; const W = B.g.W || 1280, H = B.g.H || 720; cv.width = W; cv.height = H; this.k = H / 720; this.W = W / this.k; this.x = X; const sb = this.sb = document.createElement('button'); sb.id = 'fskip'; sb.textContent = 'スキップ ▶▶'; /* 物語に重要なムービー(物語の場面と、物語の女神戦)は、最後まで一度見るまで、とばせない */ this.key = at ? key : B.q.ser != null && !B.q.bossf && !B.q.job ? key || 'last' : null; this.lockd = !!this.key && !opt.mv?.[this.key]; sb.hidden = this.lockd; sb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!this.lockd) this.skip(); }); cv.after(sb); this.next();
   }
   // ---- 位置 ----
   P(x, y, z) { return [this.o.x + x * this.ca + z * this.sa, this.y + y, this.o.z - x * this.sa + z * this.ca]; }
@@ -52,7 +53,7 @@ export class Film {
   next() { this.S[this.i]?.out?.(this); this.wipe(); this.i++; this.t = 0; const s = this.S[this.i]; if (!s) { this.end(); return; } s.in?.(this); }
   skip() { if (this.dead) return; this.S.forEach((s, i) => { if (i >= this.i) s.must?.(this); }); this.S[this.i]?.out?.(this); this.i = this.S.length; this.end(); }
   end() {
-    if (this.dead) return; this.dead = 1; this.sb.remove(); this.wipe(); const B = this.B, c = B.g.camera; for (const k in this.g0) B.g.grade[k].value = this.g0[k]; this.flash(1, 1, 1, 0); X.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; if (this.b) { this.b.an.sf = this.b.sf0; this.b.an.stop(); this.b.hid = 0; this.b.fy = null; if (!B.raid) this.boss(0, null, 0); else { this.b.m.root.scale.setScalar(1); this.b.x = this.b.hx; this.b.z = this.b.hz; this.b.yaw = 0; this.b.oy = 0; } this.b.fy = null; this.b.m.root.visible = true; }
+    if (this.dead) return; this.dead = 1; this.sb.remove(); if (this.lockd) { opt.mv = { ...opt.mv, [this.key]: 1 }; saveOpt(); } this.wipe(); const B = this.B, c = B.g.camera; for (const k in this.g0) B.g.grade[k].value = this.g0[k]; this.flash(1, 1, 1, 0); X.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; if (this.b) { this.b.an.sf = this.b.sf0; this.b.an.stop(); this.b.hid = 0; this.b.fy = null; if (!B.raid) this.boss(0, null, 0); else { this.b.m.root.scale.setScalar(1); this.b.x = this.b.hx; this.b.z = this.b.hz; this.b.yaw = 0; this.b.oy = 0; } this.b.fy = null; this.b.m.root.visible = true; }
     for (const u of this.al) u.fy = null; if (B.cos?.on) B.cos.show(1); B.film = null; B.yaw = this.a; B.camSnap = 1; B.hk.cine?.(0); this.done?.();
   }
   step(dt) {
@@ -62,7 +63,7 @@ export class Film {
   }
 }
 // ボスのムービーを始める。台本がなければすぐ次へ
-export function playBoss(B, b, done) { const S = (B.raid && GOD[b.id]) || REEL[b.id]; if (!S) { done?.(); return null; } B.hk.bgm?.(null); return B.film = new Film(B, b, [...(B.q.ser === 0 ? [TITLE()] : []), ...S(b)], done); }
+export function playBoss(B, b, done) { const S = (B.raid && GOD[b.id]) || REEL[b.id]; if (!S) { done?.(); return null; } B.hk.bgm?.(null); return B.film = new Film(B, b, [...(B.q.ser === 0 ? [TITLE()] : []), ...S(b)], done, null, 'b' + b.id); }
 
 // 連戦の始まりを告げる題字
 const TITLE = () => ({ d: 3.4, solo: 1, hideBoss: 1, bars: 0, in(f) { f.sfx('gong'); f.th = Array.from({ length: 26 }, (_, i) => [rr(0, 1), rr(0, .9), i % 3, rr(.6, 2.2)]); }, up(f, t) { if (f.on(1)) { f.sfx('boom'); f.sfx('beam'); } if (f.on(2.7)) f.sfx('snap'); }, ov(f, t) {

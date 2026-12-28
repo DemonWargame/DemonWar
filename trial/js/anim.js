@@ -3,7 +3,7 @@ import { Vector3, Quaternion } from 'three';
 import { G } from './gfx.js';
 // 型の書き方: 時刻 部位と角度... ; 時刻 ...  (0〜1で1回分。時刻の後の ! は一気に動く)
 // bx前かがみ by左右ひねり bz横だおし / px py pz ずれ / h=頭 a=両腕 r=右腕 l=左腕 f=前足 g=後ろ足 fr fl片前足 / t=しっぽ w=つばさ / sy回転 sx宙がえり sz横回転 sq伸びちぢみ j口
-const MV = {
+export const MV = {
   clawR: '.3 frx-1.3 rx-1.5 rz-.5 by-.4 bx-.15 bz.15;.45! frx.9 rx.9 ry.7 by.55 bx.25 pz.35 hx.2;.7 frx.3 rx.3 by.2;1', clawL: '.3 flx-1.3 lx-1.5 lz.5 by.4 bx-.15 bz-.15;.45! flx.9 lx.9 ly-.7 by-.55 bx.25 pz.35 hx.2;.7 flx.3 lx.3 by-.2;1',
   bite: '.3 hx-.5 j.7 pz-.15 bx-.1;.46! hx.35 pz.55 j0 bx.2;.55 hz.35 pz.5;.66 hz-.35 pz.4;1', headbutt: '.35 pz-.35 hx-.45 bx-.25 gx.3;.5! pz.7 hx.75 bx.35 py.05;.7 pz.3 hx.3;1', gore: '.35 hx.8 bx.3 pz-.25;.52! hx-.9 bx-.4 pz.5 py.12 fx-.7;.75 hx-.2;1',
   pounce: '.25 sq-.25 bx.12 py-.02 fx.5 gx-.5;.42 py.65 pz.35 bx-.45 fx-1.2 ax-1.4 gx.9;.56! py0 pz.75 bx.4 fx.5 ax.8 sq-.18;.75 pz.4;1', tailwhip: '.3 by-.7 ty.9 hy.5;.5! sy3.6 ty-1.2 by.3;.8 sy6.28 ty-.3;1 sy6.28', spinTail: '.2 sq-.15 ty.5;.35 sy2 ty-1.3 py.1;.65 sy9 ty-1.4 py.1;.9 sy12.56 ty-.4;1 sy12.56',

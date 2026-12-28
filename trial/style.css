@@ -118,3 +118,47 @@ textarea,input{font:500 16px "Zen Kaku Gothic New";background:#120d0b;color:var(
 #hud #bW.fast{border-color:#ffe070;box-shadow:0 0 18px 4px rgba(255,210,70,.85)}#bW.fast::after{content:"速さ1.5倍";position:absolute;left:0;right:0;bottom:12px;z-index:3;font:700 11px "Zen Kaku Gothic New";color:#fff6c8;text-align:center;text-shadow:0 1px 3px #000,0 0 4px #000}
 .les p{margin:3px 0;font-size:13px;line-height:1.42}.les .pn{padding-block:6px}.les h3{margin:2px 0}.lj{display:flex;gap:10px;align-items:center;padding:5px 8px;margin-bottom:6px;border-radius:10px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}.lj .th{width:52px;height:52px;flex:none}.lj p{margin:1px 0}.lj b{font-size:15px}.lj b i{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:4px;background:var(--c);color:#fff;font:700 12px "Zen Kaku Gothic New"}
 .lp{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:3px 0;padding:16px 6px 2px;border-radius:10px;background:rgba(0,0,0,.28)}.lp span{position:relative;display:grid;justify-items:center;width:30%;text-align:center}.lp .th{width:54px;height:54px}.lp small{font-size:11px;line-height:1.25;min-height:26px}.lp em{align-self:center}.lp em svg{width:18px;transform:rotate(90deg)}.lp .ok small{color:#8ff0a8}.lp .ng small{color:#ff9a80}.lp .mk{position:absolute;top:-15px;width:22px;height:15px}
+
+/* ---- 物語の演出 ---- */
+#bark{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:max-content;max-width:min(46%,520px);display:flex;flex-direction:column;gap:5px;pointer-events:none}#bark div{display:flex;align-items:center;gap:9px;padding:4px 18px 5px 5px;background:linear-gradient(90deg,rgba(20,13,12,.88) 70%,rgba(20,13,12,.5));border-left:3px solid var(--go);border-radius:4px 14px 14px 4px;font:700 15px/1.35 "Zen Kaku Gothic New";text-shadow:0 1px 3px #000;animation:bk .28s}#bark .th{width:40px;height:40px;flex:none}#bark small{display:block;font-size:11px;color:var(--go);line-height:1.2}@keyframes bk{0%{transform:translateX(-26px);opacity:0}}#hud.q0 #tut.on~#bark,#hud:has(#tut.on) #bark{top:auto;bottom:96px}
+#ep{position:absolute;left:0;right:0;top:41%;padding:14px 0 16px;text-align:center;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(10,6,8,.8) 28%,rgba(10,6,8,.8) 72%,transparent)}#ep.on{animation:ep 3.6s}#ep small{display:block;font:700 13px/1.4 "Zen Kaku Gothic New";letter-spacing:.3em;color:var(--go)}#ep b{display:block;font:400 30px/1.35 "Dela Gothic One";text-shadow:0 2px 10px #000}@keyframes ep{0%{opacity:0;letter-spacing:.3em}14%,76%{opacity:1;letter-spacing:.04em}100%{opacity:0}}
+.bl{display:inline-flex;gap:5px;margin:5px 0 2px}.bl u{width:11px;height:12px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.16)}.bl u.on{background:#ffcf30;box-shadow:0 0 8px #ff8a30}
+.nx{margin-top:8px;padding:8px 14px 9px;border-left:3px solid #ff5a3a;background:linear-gradient(90deg,rgba(120,20,16,.6),rgba(20,10,12,.35));border-radius:3px 10px 10px 3px;animation:pi .5s .5s backwards}.nx small{display:block;font-size:12px;color:var(--go)}.nx b{display:block;font:700 17px/1.4 "Shippori Mincho B1",serif;color:#fff}
+#say::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}#say.say-b::before{animation:fb 1.5s;background:radial-gradient(circle at 50% 35%,rgba(255,225,150,.55),transparent 62%)}@keyframes fb{0%{opacity:0;transform:scale(.4)}18%{opacity:1}100%{opacity:0;transform:scale(1.8)}}#say.say-h #box,#say.say-h #sayP{animation:fh .4s}@keyframes fh{0%,100%{transform:none}20%{transform:translate(-9px,5px)}45%{transform:translate(8px,-6px)}70%{transform:translate(-5px,3px)}}#say.say-d::before{opacity:1;transition:opacity .5s;background:radial-gradient(circle at 50% 70%,rgba(8,2,12,.35),rgba(8,2,12,.92) 75%)}#say.say-c::before{opacity:1;transition:opacity .8s;background:rgba(6,8,16,.55)}#say.say-t::before{opacity:1;background:repeating-linear-gradient(93deg,transparent 0 61px,rgba(255,255,255,.75) 61px 62px,transparent 62px 97px);animation:ft .7s}@keyframes ft{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0)}}
+.nxw{position:sticky;bottom:-10px;padding:2px 0 8px;background:linear-gradient(transparent,#2a1f1b 14px)}.nxw .nx{animation-delay:.2s}
+/* 冒頭「人だったころ」。#pl-root の中だけに効く */
+#pl-root{position:absolute;inset:0;font-size:16px;line-height:1.55}
+#pl-black,#pl-err{position:absolute;inset:0}
+#pl-skip,#pl-all{font-size:16px;padding:10px 18px;min-height:44px}#pl-root button:active{translate:0 2px;filter:brightness(1.35)}
+#pl-all{position:absolute;right:calc(14px + var(--sr));top:64px;background:var(--gl)}
+#pl-black{background:#000;opacity:0;pointer-events:none}
+#pl-root .lid{position:absolute;left:-10%;right:-10%;height:62%;background:#000;pointer-events:none;transition:none;box-shadow:0 0 40px 30px #000}
+#pl-lidT{top:0;border-radius:0 0 50% 50%/0 0 30% 30%;transform:translateY(-130%)}#pl-lidB{bottom:0;border-radius:50% 50% 0 0/30% 30% 0 0;transform:translateY(130%)}
+#pl-bars i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s}#pl-bars i:first-child{top:0}#pl-bars i:last-child{bottom:0}#pl-bars.on i{height:10%}
+#pl-card{position:absolute;inset:0;margin:0;padding:0 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font:700 clamp(20px,3.1vmax,32px)/1.9 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.06em;text-shadow:0 2px 10px #000;pointer-events:none}
+#pl-card.low{justify-content:flex-end;padding-bottom:calc(10% + 6px);font-size:clamp(17px,2.4vmax,24px)}
+#pl-card.voice{color:#ff6a52;text-shadow:0 0 22px rgba(255,40,20,.55)}
+#pl-foe{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(38%,340px);text-align:center;padding:5px 14px 10px;background:var(--gl);border-radius:8px}
+#pl-foe b{font:400 18px/1.4 "Dela Gothic One",sans-serif}#pl-foe i,#pl-me i{display:block;height:8px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}#pl-foe u,#pl-me u{display:block;height:100%;background:linear-gradient(#ff8a5a,#d8412f);transform-origin:0 0;transition:transform .4s}#pl-me u{background:linear-gradient(#a8e07a,#4f9a3a)}
+#pl-bat{position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));bottom:14px;display:grid;grid-template-columns:minmax(150px,24%) 1fr;gap:10px;align-items:stretch}
+#pl-me,#pl-msg{background:rgba(20,14,12,.92);border:2px solid var(--go);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(20,14,12,1),inset 0 0 0 4px rgba(233,180,76,.35),0 6px 20px rgba(0,0,0,.5)}
+#pl-me{padding:10px 16px 12px}#pl-me b{font:400 17px/1.5 "Dela Gothic One",sans-serif;display:block}#pl-me span{font-weight:700}#pl-me em{font-style:normal}
+#pl-cmd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#pl-cmd button{font:400 clamp(18px,2.7vmax,26px)/1.2 "Dela Gothic One",sans-serif;min-height:84px;padding:6px;flex-direction:column;gap:3px;border-width:2px;border-color:var(--go);background:linear-gradient(#54413680,#1d1512e0),#241a16}
+#pl-cmd button small{font:700 13px/1.2 "Zen Kaku Gothic New",sans-serif;color:#ff9a86}
+#pl-cmd button.atk{background:linear-gradient(#e2574a,#8a1c12);border-color:#ffb0a0;color:#fff}
+#pl-cmd button.nap{background:linear-gradient(#7aa84a,#3a5c26);border-color:#d8f0a8;color:#fff}#pl-cmd button.nap small{color:#e8ffc8}
+#pl-cmd button:hover{filter:brightness(1.15)}#pl-cmd.off button{opacity:.45;pointer-events:none}
+#pl-msg{position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));bottom:14px;min-height:98px;padding:14px 48px 12px 24px;cursor:pointer}
+#pl-msg p{margin:0;font:700 clamp(18px,2.3vmax,22px)/1.6 "Zen Kaku Gothic New",sans-serif;white-space:pre-line}
+#pl-msg.up{bottom:auto;top:92px;left:22%;right:22%}
+#pl-who{position:absolute;left:20px;top:-16px;padding:2px 16px;font:400 16px/1.6 "Dela Gothic One",sans-serif;background:var(--go);color:#2a1a08;border-radius:5px}#pl-who:empty{display:none}
+#pl-msg>i{position:absolute;right:20px;bottom:14px;border:9px solid transparent;border-top:12px solid var(--go);border-bottom:0;animation:plbob .8s infinite alternate;opacity:0}#pl-msg.ok>i{opacity:1}@keyframes plbob{to{transform:translateY(5px)}}
+#pl-skip{position:absolute;right:calc(14px + var(--sr));top:12px;background:var(--gl)}
+#pl-err{overflow:hidden;pointer-events:none}
+#pl-err div{position:absolute;width:290px;background:#d9d4cb;color:#1c1614;border:2px solid #fff;border-right-color:#5c5550;border-bottom-color:#5c5550;font:500 14px/1.45 "Zen Kaku Gothic New",monospace;box-shadow:4px 5px 0 rgba(0,0,0,.45)}
+#pl-err div b{display:flex;justify-content:space-between;background:#a5170c;color:#fff;padding:2px 8px;font:700 14px/1.6 "Zen Kaku Gothic New",sans-serif}#pl-err div p{margin:0;padding:9px 12px 11px 46px;position:relative}#pl-err div p::before{content:"×";position:absolute;left:11px;top:9px;width:25px;height:25px;border-radius:50%;background:#d02616;color:#fff;font:900 21px/24px sans-serif;text-align:center}
+#pl-err div.big{width:470px;font-size:22px}#pl-err div.big b{font-size:20px}
+#pl-err.gl{animation:plgl .5s steps(3) infinite}@keyframes plgl{0%{transform:none}33%{transform:translate(-7px,2px) skewX(1.5deg)}66%{transform:translate(6px,-3px)}}
+@media(prefers-reduced-motion:reduce){#pl-err.gl,#pl-msg>i{animation:none}}
+#pl-cmd button{display:inline-flex;align-items:center;justify-content:center}
