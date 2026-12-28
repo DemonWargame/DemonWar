@@ -1,13 +1,14 @@
 // 探索とボスファイト: 名前のついた街とフィールド、採集、時間で変わる出来事
 import { M, HUM, BOSS, MAT, ITEM, nameOf } from './data.js';
 import { Q, CH } from './story.js';
+import { FIELD3 } from './mon100.js';
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 // 名前|種類|地図|出てくる章|相手|集まる素材|説明
 const F = `ホタルビの森|野|forest|0|6,3,18,1,9|n,e|夜になると、しっぽの火がよく似合う森。はじめての探索にちょうどいい。
 ササメキ竹林|野|bamboo|1|16,3,29,22,5|t,e|竹がずっとひそひそ話をしている。中身は、だいたい今日の天気。
 ドロンコ湿原|野|swamp|2|8,37,13,40,2|w,n|長ぐつが三足はいる湿原。二足は、たぶん沼に取られる。
 カサノシタ洞|野|shroom|2|12,26,15,53|d,e|巨大きのこの下に広がる、うす青い寝床。大きな声は禁止。`;
-export const FIELDS = F.split('\n').map((l, i) => { const [name, kind, map, ch, mobs, mat, d] = l.split('|'); return { i, name, kind, map, ch: +ch, mobs: mobs.split(',').map(m => /^\d+$/.test(m) ? +m : m).filter(m => M[m] || HUM[m] || BOSS[m]), mat: mat.split(','), d }; }).filter(f => f.mobs.length > 1 && f.ch < CH.length);
+export const FIELDS = (F + '\n' + FIELD3.trim()).split('\n').map((l, i) => { const [name, kind, map, ch, mobs, mat, d] = l.split('|'); return { i, name, kind, map, ch: +ch, mobs: mobs.split(',').map(m => /^\d+$/.test(m) ? +m : m).filter(m => M[m] || HUM[m] || BOSS[m]), mat: mat.split(','), d }; }).filter(f => f.mobs.length > 1 && f.ch < CH.length);
 export const fieldQ = (f, lv) => ({ roam: 300, field: f.i, title: f.name, map: f.map, ch: Math.max(2, f.ch), lv, mobs: f.mobs, mat: f.mat, steps: [{ t: 'roam', text: f.name + 'を探索する', n: 1 }], pre: [], post: [], seed: 900 + f.i * 13, i: -1, job: 1, holy: f.map === 'heaven', out: [['リス軍曹', pick(['いい汗をかいたな。さあ、乗ってけ！', '荷物は足元に置くがいい。乗ってけ！', '夕飯に間に合うぞ。乗ってけ！'])]] });
 // 物語で出会ったボス
 export const BOSSES = []; for (const q of Q) for (const s of q.steps) if (s.t === 'boss' && BOSS[s.id] && !BOSSES.some(b => b.id === s.id) && !(q.series && s.id !== 217)) BOSSES.push({ id: s.id, ser: q.series ? 1 : 0, q: q.i, ch: q.ch, map: q.map, lv: q.lv, step: s, name: BOSS[s.id][0], holy: q.holy, hell: q.hell });

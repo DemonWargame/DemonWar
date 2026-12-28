@@ -4,6 +4,7 @@ import { parse } from './attacks.js';
 // 番号|名前|形|1回の威力|敵への効果|おまけ
 // おまけ: heal回復 shield盾 buff味方全員 self自分 clean悪い効果を消す gauge味方のゲージ inv無敵 up起こす stun動きを止める taunt引きつけ bad近くの敵へ suck吸収
 import { YO2 } from './n/mon.js';
+import { YO3 } from './mon100.js';
 const RAW = `
 1|不知火千燈|homing n9 s8 d4|1|burn|self:spdup
 2|大ガマ油地獄|pool n3 r3.4 d6|.62|slow|taunt self:defup
@@ -40,7 +41,7 @@ const RAW = `
 61|黄泉がえりの大合唱|ring r10 w2 s9|1.6|bleed|up:.45 heal:.32
 66|満月ラッコ血宴|boom l12 r2.4|1.7|bleed|heal:.4 buff:regen
 `;
-const Y = {}; for (const l of (RAW + '\n' + YO2.trim()).trim().split('\n')) { const [i, n, pat, pow, eff, ride] = l.split('|'); Y[i] = { n, pat: parse(pat), pow: +pow, eff, ride: ride.split(' ').map(r => { const [k, v] = r.split(':'); return [k, v === undefined || isNaN(+v) ? v : +v]; }) }; }
+const Y = {}; for (const l of (RAW.trim() + '\n' + YO3.trim() + '\n' + YO2.trim()).trim().split('\n')) { const [i, n, pat, pow, eff, ride] = l.split('|'); Y[i] = { n, pat: parse(pat), pow: +pow, eff, ride: ride.split(' ').map(r => { const [k, v] = r.split(':'); return [k, v === undefined || isNaN(+v) ? v : +v]; }) }; }
 const SHAPE = { homing: p => `追いかける玉を${p.n}つ放つ`, pool: () => '敵の足もとに力のたまりを広げる', ring: () => '広がる輪でまわりをなぎはらう', rain: p => `敵の上に${p.n}発ふらせる`, arc: p => `目の前を${p.n || 1}回切りさく`, dash: p => (p.n || 1) > 1 ? `${p.n}回つづけて突っこむ` : 'まっすぐ突っこむ', nova: () => 'まわりに力をときはなつ', wave: () => '大きな波を前へ走らせる', star: () => '四方八方へ走る光で攻撃', leap: () => '高く飛んで押しつぶす', chase: p => `敵を追う柱を${p.n}本立てる`, line: () => '前へまっすぐ大きくつらぬく', pull: () => 'まわりの敵を吸いよせてはじく', spiral: () => 'うずをまく弾をばらまく', boom: () => '行ってもどる大きな刃を投げる', fan: p => `扇のように${p.n}本の光を放つ`, curse: () => 'まわりの敵を呪う', sweep: () => '光線で前をなぎはらう', mark: () => 'まわりの敵にかならず当てる', chain: () => '敵から敵へ飛びうつる', lob: p => `大きな玉を${p.n}つ投げこむ` };
 const RIDE = { heal: v => `味方全員を${Math.round(v * 100)}%回復`, shield: () => '味方全員にバリア', buff: v => '味方全員に' + ST[v].n, self: v => '自分に' + ST[v].n, clean: () => '味方の悪い効果を消す', gauge: () => '味方の妖術ゲージをためる', inv: () => 'しばらく攻撃を受けない', up: () => 'たおれた味方を1体起こす', stun: () => '近くの敵の動きを止める', taunt: () => '敵の注意を引きつける', bad: v => '近くの敵に' + ST[v].n, suck: () => 'あたえた分だけ自分を回復' };
 // 仲間1体の妖術。物語で仲間になったものは「絆」の形、ノロワレは呪いの形に変わる
