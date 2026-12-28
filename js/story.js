@@ -4,15 +4,17 @@ import B2 from './story2.js';
 import { HUM } from './data.js';
 export const CH = ['尾に火がついた日', '仲間がほしい', '白い糸くず', '人間がきた', '海をわたる理由', '人の国へ', '女神の工房', 'まばたきをしない王', '裏切りの鐘', '地獄と天国', '世界をつくった人'];
 const WHO = { k: 1, r: 101, t: 102, n: 103, l: 104, m: 105, g: 'g', o: 'o' };
+// 話す人のあとの印は表情: ^ は笑顔、! は強い顔(おどろく、どなる、こまる)
+const MOOD = { '^': 'joy', '!': 'sad' }, face = w => MOOD[w.at(-1)] ? [w.slice(0, -1), MOOD[w.at(-1)]] : [w];
 const id = s => /^\d+$/.test(s) ? +s : s;
 function build(txt) {
   const out = []; let q = null, buf = []; const end = () => { if (q) { q.post = buf; out.push(q); } buf = []; };
   for (const l0 of txt.trim().split('\n')) {
     const l = l0.trim(); if (!l) continue;
-    if (l[0] === '~') { const i = l.indexOf(':'), w = l.slice(1, i); (q.steps.at(-1).bark ||= []).push([WHO[w] ?? (/^\d+$/.test(w) ? +w : w), l.slice(i + 1)]); continue; }
+    if (l[0] === '~') { const i = l.indexOf(':'), [w, md] = face(l.slice(1, i)); (q.steps.at(-1).bark ||= []).push([WHO[w] ?? (/^\d+$/.test(w) ? +w : w), l.slice(i + 1), md]); continue; }
     if (l[0] === '#') { end(); const [ch, n, map, lv, mobs, o = ''] = l.slice(1).split('|'); q = { ch: +ch, title: n, map, lv: +lv, mobs: mobs.split(',').map(id), steps: [] }; for (const e of o.split(';')) { const [k, v] = e.split('='); if (k) q[k] = /^[\d.]+$/.test(v) ? +v : v; } }
     else if (l[0] === '>') { const [c, text] = l.slice(1).split('|'), p = c.split(' '), s = { t: p[0], text }; const kv = p.filter(x => x.includes('=')), a = p.slice(1).filter(x => !x.includes('=')); for (const e of kv) { const [k, v] = e.split('='); s[k] = +v; } if (s.t === 'kill') { s.n = +a[0]; if (a[1]) s.ids = a[1].split(',').map(id); } if (s.t === 'elite') { s.id = id(a[0]); s.name = a[1]; } if (s.t === 'collect') { s.n = +a[0]; s.it = a.slice(1).join(' '); } if (s.t === 'break') { s.n = +a[0]; s.it = a[1]; s.o = a[2]; } if (s.t === 'seal') s.n = +a[0]; if (s.t === 'guard') { s.d = +a[0]; s.it = a[1]; s.o = a[2] || 'shrine'; if (a[3]) s.ids = a[3].split(',').map(id); } if (s.t === 'talk' || s.t === 'escort') { s.npc = id(a[0]); s.name = a[1]; } if (s.t === 'boss') s.id = +a[0]; if (s.t === 'scene') { s.name = a[0]; s.ids = a[1] ? a[1].split(',').map(id) : []; } if (!q.steps.length) q.pre = buf; else if (buf.length) s.say = buf; buf = []; q.steps.push(s); }
-    else { const i = l.indexOf(':'), w = l.slice(0, i); let who = WHO[w] ?? (w === '*' ? 0 : /^\d+$/.test(w) ? +w : w), t = l.slice(i + 1); if (who === 'g' && /^部下の声:/.test(t)) { who = '部下の声'; t = t.slice(5); } buf.push([who, t]); }
+    else { const i = l.indexOf(':'), [w, md] = face(l.slice(0, i)); let who = WHO[w] ?? (w === '*' ? 0 : /^\d+$/.test(w) ? +w : w), t = l.slice(i + 1); if (who === 'g' && /^部下の声:/.test(t)) { who = '部下の声'; t = t.slice(5); } buf.push([who, t, md]); }
   } end(); return out;
 }
 export const Q = [...build(A), ...build(B2)];

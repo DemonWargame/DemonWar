@@ -40,5 +40,5 @@ export const IDS = Object.keys(M).map(Number);
 export const EVO = {"3": [41, 14, 5], "8": [21, 12, 4], "25": [24, 18, 6]};
 // 合成: 2体→1体
 export const FUSE = [[8, 35, 66], [7, 12, 51], [10, 22, 20], [2, 53, 61]];
-export const NPC = { 101: { name: 'リス軍曹', kind: 'biped', h: 1.5 }, 102: { name: 'トナー', kind: 'hop', h: 1.25 }, 103: { name: 'ニード', kind: 'biped', h: 1.35 }, 104: { name: 'ロウ', kind: 'biped', h: 1.7 }, 105: { name: 'ミラス', kind: 'biped', h: 1.75 } };
+export const NPC = { 101: { name: 'リス軍曹', kind: 'biped', h: 1.5 }, 102: { name: 'トナー', kind: 'hop', h: 1.6 }, 103: { name: 'ニード', kind: 'biped', h: 1.35 }, 104: { name: 'ロウ', kind: 'biped', h: 1.7 }, 105: { name: 'ミラス', kind: 'biped', h: 1.75 } };
 export const BOSS = { 201: ['モリケズリ号', 't', 'multi', 5], 202: ['オオナマズ', 'w', 'swim', 4.4], 203: ['ヤマタノオロチョイ', 'w', 'snake', 6.4], };

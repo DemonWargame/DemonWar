@@ -10,7 +10,7 @@ export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, 
 
 // ---- 面をためる箱 ----
 export class Kit {
-  constructor(bones) { this.bn = Object.keys(bones); this.bp = bones; this.M = {}; }
+  constructor(bones) { this.bn = Object.keys(bones); this.bp = bones; this.M = {}; this.y0 = 52; }
   buf(m) { return this.M[m] ||= { p: [], n: [], uv: [], c: [], j: [], w: [], s: [], i: [], k: 0 }; }
   // 格子の面: f(u,v,i,j) → 位置
   sheet(mat, nu, nv, f, o = {}) {
@@ -20,7 +20,7 @@ export class Kit {
     const at = (i, j) => P[j * (nu + 1) + i]; const sg = o.flip ? -1 : 1; k = 0;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const p = P[k++], a = o.wrap && (i === 0 || i === nu) ? [at(nu - 1, j), at(1, j)] : [at(Math.max(0, i - 1), j), at(Math.min(nu, i + 1), j)], q0 = at(i, Math.max(0, j - 1)), q1 = at(i, Math.min(nv, j + 1)); let n = crs(sub(a[1], a[0]), sub(q1, q0)); let l = Math.hypot(...n); if (l < 1e-6) { const jj = j < nv / 2 ? 1 : nv - 1, e0 = at((i + nu - 1) % nu, jj), e1 = at((i + 1) % (nu + 1), jj); n = crs(sub(e1, e0), sub(at(i, Math.min(nv, jj + 1)), at(i, jj - 1))); l = Math.hypot(...n) || 1; } n = [n[0] / l * sg, n[1] / l * sg, n[2] / l * sg]; const u = i / nu, v = j / nv; if (o.nf) n = o.nf(p, n, u, v);
-      B.p.push(p[0] * .01, (p[1] + 52) * .01, p[2] * .01); B.n.push(...n); const w = o.uv ? o.uv(u, v, p) : [u, v]; B.uv.push(w[0], w[1]); const c = typeof o.col === 'function' ? lin(o.col(u, v, p)) : lin(o.col || '#ffffff'); B.c.push(c[0], c[1], c[2]); const s = typeof o.sw === 'function' ? o.sw(u, v, p) : [o.sw || 0, 0]; B.s.push(s[0] * .01, s[1] || 0);
+      B.p.push(p[0] * .01, (p[1] + this.y0) * .01, p[2] * .01); B.n.push(...n); const w = o.uv ? o.uv(u, v, p) : [u, v]; B.uv.push(w[0], w[1]); const c = typeof o.col === 'function' ? lin(o.col(u, v, p)) : lin(o.col || '#ffffff'); B.c.push(c[0], c[1], c[2]); const s = typeof o.sw === 'function' ? o.sw(u, v, p) : [o.sw || 0, 0]; B.s.push(s[0] * .01, s[1] || 0);
       let b = typeof o.bone === 'function' ? o.bone(p, u, v) : { [o.bone || 'body']: 1 }; const e = Object.entries(b).filter(x => x[1] > .001).slice(0, 4), t = e.reduce((s, x) => s + x[1], 0) || 1; for (let q = 0; q < 4; q++) { B.j.push(e[q] ? this.bn.indexOf(e[q][0]) : 0); B.w.push(e[q] ? e[q][1] / t : 0); }
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = base + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; sg > 0 ? B.i.push(a, b, d, a, d, c) : B.i.push(a, d, b, a, c, d); } B.k += N; const st = this.st ||= {}; (st[mat] ||= [0, 0])[0] += nu * nv * 2; st[mat][1] += performance.now() - t0;
@@ -37,7 +37,7 @@ export class Kit {
   // うずまき飾り
   curl(mat, c, r, X, Y, d, w, o = {}) { const Q = Array.from({ length: 22 }, (_, i) => { const a = i / 21 * PI * (o.turn || 2.6) + (o.a0 || 0), q = r * (1 - i / 21 * .82); return add(add(c, X, K(a) * q * d), Y, S(a) * q); }); this.tube(mat, Q, t => { const k = lp(1, .55, t); return [w * k, w * k]; }, { n: 30, ns: 7, up: nz(crs(X, Y)), ...o }); const e = Q.at(-1); this.ball(mat, e, w * 1.5, { nu: 10, nv: 7, ...o }); }
   build(mats, extra) {
-    const bones = {}, root = new T.Group(); for (const n of this.bn) { const b = bones[n] = new T.Bone(); b.name = n; const [p, par] = this.bp[n], q = par ? this.bp[par][0] : [0, -52, 0]; b.position.set((p[0] - q[0]) * .01, (p[1] - q[1]) * .01, (p[2] - q[2]) * .01); (par ? bones[par] : root).add(b); } root.updateMatrixWorld(true);
+    const bones = {}, root = new T.Group(); for (const n of this.bn) { const b = bones[n] = new T.Bone(); b.name = n; const [p, par] = this.bp[n], q = par ? this.bp[par][0] : [0, -this.y0, 0]; b.position.set((p[0] - q[0]) * .01, (p[1] - q[1]) * .01, (p[2] - q[2]) * .01); (par ? bones[par] : root).add(b); } root.updateMatrixWorld(true);
     const sk = new T.Skeleton(this.bn.map(n => bones[n])), box = new T.Box3(); let tris = 0;
     for (const m in this.M) { const B = this.M[m]; if (!B.k) continue; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(B.n, v => Math.round(v * 127)), 3, true)); g.setAttribute('uv', new T.Float32BufferAttribute(B.uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(B.c, 3)); g.setAttribute('sway', new T.Float32BufferAttribute(B.s, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(Uint8Array.from(B.j), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(B.w, 4)); g.setIndex(new T.BufferAttribute(B.k > 65535 ? Uint32Array.from(B.i) : Uint16Array.from(B.i), 1)); g.computeBoundingBox(); box.union(g.boundingBox); tris += B.i.length / 3; const o = new T.SkinnedMesh(g, mats[m]); o.name = m; root.add(o); o.bind(sk, new T.Matrix4()); }
     root.userData.tris = tris; root.userData.st = this.st; this.M = {}; return { scene: root, box, size: box.getSize(new T.Vector3()), s: 1, fur: null, kind: 'biped', mat: 'god', lift: 0, tris, ...extra };
@@ -77,7 +77,7 @@ export function trimSheet(C) {
     // 7: 前にたれる帯(たて長に使う)
     c.save(); c.translate(0, 7 * R); c.fillStyle = P.acc; c.fillRect(0, 0, W, R); edge(0, R, 10); for (let i = 0; i < 4; i++) { const x = i * 256 + 128; st(6); for (const d of [-1, 1]) { sp(x - 60, 64 + d * 18, 17, d, -d * 1.2, 2.3); sp(x + 60, 64 + d * 18, 17, -d, PI + d * 1.2, 2.3); } c.fillStyle = P.gold; c.beginPath(); c.moveTo(x - 34, 64); c.lineTo(x, 30); c.lineTo(x + 34, 64); c.lineTo(x, 98); c.closePath(); c.fill(); c.fillStyle = P.gem; c.beginPath(); c.moveTo(x - 20, 64); c.lineTo(x, 44); c.lineTo(x + 20, 64); c.lineTo(x, 84); c.closePath(); c.fill(); leaf(x + 100, 64, 0, 56, 11, P.gold); leaf(x - 100, 64, PI, 28, 9, P.gold); } c.restore();
   };
-  const col = cv(W, H, c => draw(c, { gold: C.trim, hi: '#fff0b8', deep: C.trimD, cloth: C.cloth, clo2: C.cloth2 || C.cloth, acc: C.acc, gem: C.gem })), hgt = cv(W, H, c => { c.filter = 'blur(1.2px)'; draw(c, { gold: '#d0d0d0', hi: '#ffffff', deep: '#303030', cloth: '#606060', clo2: '#606060', acc: '#505050', gem: '#f0f0f0' }); }), orm = cv(W, H, c => draw(c, { gold: 'rgb(255,78,255)', hi: 'rgb(255,60,255)', deep: 'rgb(255,120,220)', cloth: 'rgb(255,190,0)', clo2: 'rgb(255,190,0)', acc: 'rgb(255,170,0)', gem: 'rgb(255,30,0)' }));
+  const col = cv(W, H, c => draw(c, { gold: C.trim, hi: '#fff0b8', deep: C.trimD, cloth: C.cloth, clo2: C.cloth2 || C.cloth, acc: C.acc, gem: C.gem })), hg0 = cv(W, H, c => draw(c, { gold: '#d0d0d0', hi: '#ffffff', deep: '#303030', cloth: '#606060', clo2: '#606060', acc: '#505050', gem: '#f0f0f0' })), hgt = cv(W, H, c => { c.filter = 'blur(1.2px)'; c.drawImage(hg0, 0, 0); }), orm = cv(W, H, c => draw(c, { gold: 'rgb(255,78,255)', hi: 'rgb(255,60,255)', deep: 'rgb(255,120,220)', cloth: 'rgb(255,190,0)', clo2: 'rgb(255,190,0)', acc: 'rgb(255,170,0)', gem: 'rgb(255,30,0)' }));
   return { map: tex(col, { rep: 1 }), normalMap: tex(nrm(hgt, 3.2), { rep: 1, data: 1 }), rm: tex(orm, { rep: 1, data: 1 }) };
 }
 // 布: 織り目と、うっすら浮かぶ紋
