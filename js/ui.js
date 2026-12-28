@@ -141,7 +141,7 @@ function vsEdit() { const d = S.d; vsTeam(); const draw = () => { const T4 = d.v
 const nick = () => S.d.name || 'あなた';
 export const myVs = (n = 4, own = 0) => vsTeam().slice(0, n).map(u => vsUnit(u, own));
 function cpuMatch(k) {
-  if (k === 'rank' && rankOf(S.d.rank.rp) > 0) { open('ランクマッチ', `<div class="pn"><p>ランク「傭兵」からは、ほかのプレイヤーとだけ戦う。</p><p>オンライン版でGoogleログインすると、相手をさがせる。</p></div>`); return bind({ x: () => versus() }); }
+  if (k === 'rank' && rankOf(S.d.rank.rp) > 0) { open('ランクマッチ', `<div class="pn"><p>ランク「傭兵」からは、ほかのプレイヤーとだけ戦う。</p><p>ほかのプレイヤーとの対戦は、coming soon…</p></div>`); return bind({ x: () => versus() }); }
   const d = S.d, R = rankOf(d.rank.rp), rk = k === 'rank', kind = rk ? 'solo' : k, w = Math.max(.08, Math.min(1, (R + .6) / 7.5 + (Math.random() - .5) * .12)), nm = [...CPUN].sort(() => Math.random() - .5); let A4, B4, an, bn; const used = new Set(); const each = (n, s, m) => Array.from({ length: n }, (_, i) => { let t; for (let k = 0; k < 12; k++) { t = cpuTeam(m, w); if (!t.some(u => used.has(u.id))) break; } t.forEach(u => used.add(u.id)); return t.map(u => ({ ...u, own: 10 + s * 4 + i, lab: nm[s * 4 + i] })); }).flat();
   if (kind === 'solo') { A4 = myVs(4); B4 = cpuTeam(4, w); an = [nick()]; bn = [nm[7]]; } else if (kind === 'double') { A4 = [...myVs(2), ...each(1, 0, 2)]; B4 = each(2, 1, 2); an = [nick(), nm[0]]; bn = [nm[4], nm[5]]; } else { A4 = [...myVs(1), ...each(3, 0, 1)]; B4 = each(4, 1, 1); an = [nick(), nm[0], nm[1], nm[2]]; bn = nm.slice(4, 8); }
   const opp = Math.max(0, d.rank.rp + Math.round((Math.random() - .45) * 80)); vsShow({ kind, rank: rk, a: A4, b: B4, an, bn, opp: rk ? opp : null, cpu: 1 }, () => A.start(vsQ({ kind, rank: rk, a: A4, b: B4, an, bn, opp, cpu: 1 }), A4, { quick: 1 }), () => versus());
