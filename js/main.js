@@ -134,7 +134,7 @@ function reveal(r, D, back) {
   }).catch(fail);
 }
 // 百鬼合戦の出入り
-const gsA = { start: (q, t, o, f) => start(q, t, o).then(() => f?.(B)).catch(fail), leave: () => vsLeave().catch(fail) };
+const gsA = { start: (q, t, o, f) => start(q, t, o).then(() => f?.(B)).catch(fail), leave: f => vsLeave().then(() => f?.()).catch(fail) };
 async function vsLeave() { await wipe(); busy = true; dropB(); await goHome(0); busy = false; last = performance.now(); await frame(); loaded(); UI.versus(); }
 UI.init({ gas: () => GS.menu(gsA), start: (q, t) => start(q, t).catch(fail), team: () => { home.setup(team(), UI.has()); }, reveal, pt, quality: () => { scale = 1; size(); }, reload: () => goHome(0), serIn: q => serShow(q).catch(fail), serGo: (q, t) => serGo(q, t).catch(fail), serQuit: () => serQuit().catch(fail) });
 // ---- 出動してクエストへ ----
@@ -148,7 +148,7 @@ async function start(q, tm, o = {}) {
 }
 const hk2 = t => { const e = $('#loadT'); load('', 0, 1); e.textContent = '「' + t + '」'; $('#load i').style.visibility = 'hidden'; setTimeout(() => { loaded(); $('#load i').style.visibility = ''; }, 1500); };
 const CSONG = { 11: 'm02', 12: 'm05', 13: 'm07', 14: 'm09', 15: 'm12', 16: 'm14', 17: 'm17', 18: 'm19', 19: 'm21', 20: 'm17' };
-const track = q => q.ch > 10 && !q.job && !q.bossf && !q.roam ? (q.team === 'botsu' ? 'm03' : q.map === 'city' ? 'town' : q.ch === 11 && q.no === 1 ? 'm01' : q.ch === 20 && q.no > 3 ? 'm21' : CSONG[q.ch]) : q.pvp ? (q.pvp === 'teras' ? 'teras' : 'versus') : q.roam ? (/village|castle|city|port|factory/.test(q.map) ? 'roamT' : 'roamF') : /hell|blood|grave|mine|factory/.test(q.map) ? 'dark' : /heaven|corridor|chapel|throne/.test(q.map) ? 'holy' : /village|castle|city|palace|port/.test(q.map) ? 'town' : 'field';
+const track = q => q.ch > 10 && !q.job && !q.bossf && !q.roam ? (q.team === 'botsu' ? 'm03' : q.map === 'city' ? 'town' : q.ch === 11 && q.no === 1 ? 'm01' : q.ch === 20 && q.no > 3 ? 'm21' : CSONG[q.ch]) : q.gas ? 'vs4' : q.pvp ? (q.pvp === 'teras' ? 'teras' : 'versus') : q.roam ? (/village|castle|city|port|factory/.test(q.map) ? 'roamT' : 'roamF') : /hell|blood|grave|mine|factory/.test(q.map) ? 'dark' : /heaven|corridor|chapel|throne/.test(q.map) ? 'holy' : /village|castle|city|palace|port/.test(q.map) ? 'town' : 'field';
 // 話の題を、遊びを止めずに出す。鐘は、これまでに鳴った数
 const bells = n => n > 0 ? `<i class="bl">${Array.from({ length: 12 }, (_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i>` : '';
 function epCard(q) { const e = $('#ep'); e.innerHTML = `<small>${q.ch ? `第${q.ch}章　第${q.no}話` : '序章'}</small><b>${q.title}</b>${bells((q.bell || 0) - 1)}`; pulse(e); }

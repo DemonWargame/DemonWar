@@ -7,3 +7,5 @@
 .gsr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gsr .li{padding:2px 10px}.gsv{display:flex;justify-content:center;align-items:baseline;gap:22px;font:400 46px/1.1 "Dela Gothic One"}.gsv b:first-child{color:#5ad0ff}.gsv b:last-child{color:#ff7a58}.gsv small{font-size:16px}
 .gsm .gsk .th{width:52px;height:52px}#gs .sc{width:min(42%,440px)!important}
 #hud.gas #last,#hud.gas .last{bottom:70px!important}
+#gs .nm{position:absolute;left:50%;top:34px;width:min(46%,470px);transform:translateX(-50%);display:flex;justify-content:space-between;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+.gsm .rt button{min-height:40px;padding-top:4px;padding-bottom:4px}.gsm .rt{gap:6px}.gsm .rt .four .gsk{width:48px;height:48px}
