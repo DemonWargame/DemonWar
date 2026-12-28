@@ -8,13 +8,16 @@ import { isGod, buildGod } from './godform.js';
 import { godDepth } from './godkit.js';
 import { richMat } from './rich.js';
 import { buildFolk, isFolk } from './folk.js';
+import { PK } from './mon100.js';
 
 const loader = new GLTFLoader();
 loader.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'img-tex' }; });
+// 何体かをまとめたファイルは、続けて読むときに同じ通信を使い回す
+const pkT = new Map(); const pkGet = f => { if (!pkT.has(f)) { const p = fetch(`p/${f}.js`).then(r => { if (!r.ok) throw Error(r.status); return r.text(); }); pkT.set(f, p); p.then(() => setTimeout(() => pkT.delete(f), 15000), () => pkT.delete(f)); } return pkT.get(f); };
 export async function pack(name) {
   for (let k = 0; ; k++) {
     try {
-      const r = await fetch(`p/${name}.js`); if (!r.ok) throw Error(r.status); const s = await r.text(), a = s.indexOf('"') + 1, b = atob(s.slice(a, s.lastIndexOf('"'))), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      const s = await pkGet(PK[name] || name), a = PK[name] ? s.indexOf(`"${name}":"`) + name.length + 4 : s.indexOf('"') + 1, b = atob(s.slice(a, s.indexOf('"', a))), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       const d = inflateSync(u); return await loader.parseAsync(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength), '');
     } catch (e) { if (k > 1) throw e; await new Promise(r => setTimeout(r, 400 + k * 900)); }
   }
