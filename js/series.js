@@ -6,8 +6,8 @@ export function serParts(base, lv, hard = 0) {
   const st = !base.bossf, m = hard === 2 ? 1.15 : 1, am = hard === 2 ? 1.2 : 1, sd = { t: 'boss' }, c = { ch: 10, holy: 1, arena: 21, n: 1, mobs: [220], pre: [], post: [], i: -1, job: st ? undefined : 1, hard, puppet: 0 };
   const P = (ser, o, steps) => ({ ...c, ser, ...o, steps: steps.map(s => ({ ...sd, ...s, am: am * (s.am || 1), mul: s.mul * m })) });
   return [
-    P(0, { title: '女神戦', map: 'corridor', lv: Math.max(1, lv - 2), team: 'left', seed: 914, pre: base.pre || [] }, [{ id: 214, mul: 46, text: '右の補佐ミギリアをたおせ' }]),
-    P(1, { title: '女神戦　左の羽', map: 'corridor', lv: Math.max(1, lv - 2), team: 'right', seed: 913 }, [{ id: 213, mul: 46, text: '左の補佐ヒダリネをたおせ' }]),
+    P(0, { title: '女神戦', map: 'corridor', lv: Math.max(1, lv - 2), team: 'left', seed: 914, pre: base.pre || [] }, [{ id: 214, mul: 46, text: '右の補佐L・ミギリアをたおせ' }]),
+    P(1, { title: '女神戦　左の羽', map: 'corridor', lv: Math.max(1, lv - 2), team: 'right', seed: 913 }, [{ id: 213, mul: 46, text: '左の補佐R・ヒダリネをたおせ' }]),
     P(2, { ...(st ? { i: base.i, no: base.no, end: base.end, gift: base.gift, join: base.join, post: base.post } : { bossf: 217, title: '女神戦' }), title: '女神戦　創造女神', map: 'throne', lv, team: 'seven', raid: 1, arena: 22, seed: 217, also: [204, 206, 208] }, [{ id: 215, mul: 35, am: .92, text: '創造女神オリジナに挑め' }, { id: 216, mul: 35, am: .92, text: 'オリジナ・千眼をやぶれ' }, { id: 217, mul: 40, am: .92, text: 'あやつり主オリジナを倒せ' }])
   ];
 }
