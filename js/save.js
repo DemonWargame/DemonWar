@@ -1,12 +1,11 @@
 // セーブ。端末のブラウザに保存し、使えるときは本人専用のクラウド控えも取る。チート中は別の入れ物を使う
 import { M, MAXLV, expNext, GEAR, roleOf } from './data.js';
-/* チート垢(専用URL): セーブも設定もログインも、ふだんの物とは別の入れ物を使う */
-const T = window.CHEAT ? 'c' : window.BUILD === 'trial' ? 't' : window.BUILD === 'new' ? 'n' : window.BUILD === 'try' ? 'f' : '', KEY = 'riq2-save' + T, CKEY = 'riq2-cheat' + T, OKEY = 'riq2-opt' + T;
+const T = window.BUILD === 'trial' ? 't' : window.BUILD === 'new' ? 'n' : window.BUILD === 'try' ? 'f' : '', KEY = 'riq2-save' + T, CKEY = 'riq2-cheat' + T, OKEY = 'riq2-opt' + T;
 const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, clone = x => JSON.parse(JSON.stringify(x));
 export const fresh = () => ({ v: 2, v5: 1, at: 0, uid: 1, prog: 0, gold: 0, box: [], team: [], teamR: [], team7: [], item: { scroll: 0, ink: 0, cink: 0, drug: 0, dango: 0, onigiri: 2, yink: 0, core: 0 }, mat: {}, gi: {}, rgi: {}, known: {}, gear: {}, seen: {}, words: {}, flags: {}, vs: [], rank: { rp: 0, w: 0, l: 0, hi: 0 }, name: '', bw: {}, fd: {}, plays: 0, time: 0, kills: 0 });
 export const opt = Object.assign({ bgm: .5, se: .7, q: 1, cam: 1, cheat: false, skip: false, god: false, onehit: false }, rd(OKEY) || {});
 /* 製品版ではチートを使わない。テストの時だけ、開いたあとに opt を直接変える */
-if (!window.CHEAT) opt.cheat = opt.skip = opt.god = opt.onehit = false; else opt.cheat = true;
+opt.cheat = opt.skip = opt.god = opt.onehit = false;
 export const saveOpt = () => wr(OKEY, opt);
 import { palFix } from './paldata.js';
 function fix(s) {
@@ -26,7 +25,7 @@ export const mon = i => S.d.box.find(u => u.u === i); export const team = (k = '
 export function addExp(u, e) { let up = 0; if (u.lv >= MAXLV) return 0; u.exp += Math.round(e); while (u.lv < MAXLV && u.exp >= expNext(u.lv)) { u.exp -= expNext(u.lv); u.lv++; up++; } if (u.lv >= MAXLV) u.exp = 0; return up; }
 // ---- 引きつぎコード ----
 // どの版も「RQ2.」+ base64 の同じ形。チート垢の物だけ頭を「RQ2C.」にして、読みこむ前の確認でそう分かるようにする
-export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(window.CHEAT ? S.d : real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return (window.CHEAT ? 'RQ2C.' : 'RQ2.') + btoa(s); }
+export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return 'RQ2.' + btoa(s); }
 // コードを読むだけで、まだ保存しない。前後によけいな文や改行があってもよい。返す物: { d, cheat } か { err: 'none' | 'cut' | 'empty' }
 export function readCode(t) {
   const m = String(t || '').replace(/[\s\u200b-\u200d\u2060\ufeff]/g, '').match(/RQ2(C?)\.([\w+/-]*)/); if (!m) return { err: 'none' };
@@ -34,7 +33,6 @@ export function readCode(t) {
 }
 // 読んだデータに入れかえる。端末に保存できなかったときは false
 export function useCode(d) {
-  if (window.CHEAT) { box = d; box.at = Date.now(); return wr(CKEY, box); }
   real = d; real.at = Math.max(Date.now(), (net?.last || 0) + 1); cloud.found = null;
   // ログイン中はそのアカウントのデータにする。ログイン前なら持ち主なしにして、次のログインでどちらを使うか聞く(前の人のデータとしてよけられないように)
   if (net) wr(NKEY, net.uid); else try { localStorage.removeItem(NKEY); } catch { } bad = !wr(KEY, real); push(); if (net) netPush(1); return !bad;

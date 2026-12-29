@@ -21,7 +21,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 let tuid = null, LAG = 0, A = null, db, auth, me = null, prof = null, st = 'wait', cut = [], up = false, fr = {}, rq = {}, iv = {}, pf = {}, onl = {}, room = null, ses = null, view = null, mm = null, err = '';
 const R = p => F.ref(db, p), sub = (p, f) => { const u = F.onValue(R(p), s => f(s.val(), s), () => { }); cut.push(u); return u; };
 export function init(a) {
-  A = a; const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.FBTEST; LAG = test?.lag || 0; const app = F.initializeApp(test ? { ...CFG, databaseURL: `http://127.0.0.1:${test.port}?ns=${CFG.projectId}` } : CFG, window.CHEAT ? 'cheat' : undefined); db = F.getDatabase(app);
+  A = a; const test = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.FBTEST; LAG = test?.lag || 0; const app = F.initializeApp(test ? { ...CFG, databaseURL: `http://127.0.0.1:${test.port}?ns=${CFG.projectId}` } : CFG); db = F.getDatabase(app);
   if (test) { tuid = test.uid; F.connectDatabaseEmulator(db, '127.0.0.1', test.port, { mockUserToken: { sub: test.uid } }); if (!test.off) enter({ uid: test.uid }).catch(bad); else st = 'out'; } else { auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence], popupRedirectResolver: F.browserPopupRedirectResolver }); F.onAuthStateChanged(auth, u => { if (u && me?.uid !== u.uid) enter(u).catch(bad); else if (!u) exit(); }); }
   F.onValue(R('.info/connected'), s => { up = !!s.val(); if (up && me) hello(); draw(); });
 }
@@ -29,7 +29,7 @@ const bad = e => { console.warn('online', e?.code || e?.message); st = 'err'; er
 const hello = () => { const r = R('on/' + me.uid); F.onDisconnect(r).remove().then(() => F.set(r, F.serverTimestamp())).catch(() => { }); if (room) seat(); };
 async function enter(u) {
   exit(); me = { uid: u.uid }; st = 'in'; const p = (await F.get(R('prof/' + u.uid))).val(); if (me?.uid !== u.uid) return; prof = p; hello();
-  const ref = R(`users/${u.uid}/save/${BN}`); if (!window.CHEAT) cloudUse({ uid: u.uid, get: async () => (await F.get(ref)).val(), set: v => F.set(ref, v), watch: f => { const c = F.onValue(ref, s => f(s.val()), () => { }); cut.push(c); } }).catch(bad);
+  const ref = R(`users/${u.uid}/save/${BN}`); cloudUse({ uid: u.uid, get: async () => (await F.get(ref)).val(), set: v => F.set(ref, v), watch: f => { const c = F.onValue(ref, s => f(s.val()), () => { }); cut.push(c); } }).catch(bad);
   sub('fr/' + u.uid, v => { fr = v || {}; for (const k in fr) { if (!(k in onl)) { onl[k] = false; pf[k] ||= {}; sub('prof/' + k, p => { pf[k] = p || {}; draw(); }); sub('on/' + k, p => { onl[k] = !!p; draw(); }); } } draw(); }); sub('req/' + u.uid, async v => { rq = v || {}; for (const k in rq) pf[k] ??= (await F.get(R('prof/' + k))).val() || {}; draw(); });
   sub('inv/' + u.uid, v => { const old = iv; iv = v || {}; for (const k in iv) if (iv[k] !== old[k] && fr[k]) A.toast(`${pf[k]?.name || 'フレンド'}からパーティの招待が来た(メニューのフレンド)`); draw(); }); syncProf(); draw();
 }
@@ -37,7 +37,7 @@ function exit() { if (room) leaveRoom(); for (const c of cut) c(); cut = []; me 
 export async function login() { if (me) return friends(view0); if (tuid) return enter({ uid: tuid }).catch(bad); if (!auth) return; st = 'wait'; draw(); try { const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await F.signInWithPopup(auth, p); } catch (e) { st = 'out'; A.toast(/popup-blocked/.test(e.code) ? 'ポップアップが止められた。ブラウザの設定で許可してほしい' : /closed|cancelled/.test(e.code) ? 'ログインをやめた' : /unauthorized-domain/.test(e.code) ? 'このページは、まだログインの許可がおりていない' : 'ログインできなかった'); draw(); } }
 async function logout() { try { await cloud.flush?.(); await F.remove(R('on/' + me.uid)); } catch { } exit(); if (auth) await F.signOut(auth); }
 const face = () => S.d.team.map(mon).filter(Boolean)[0]?.id || 1, rp = () => opt.cheat ? prof?.rp || 0 : S.d.rank.rp;
-export async function syncProf() { if (!me || !prof?.name) return; S.d.name = prof.name; if (window.CHEAT) return; const n = { ...prof, icon: face(), rp: rp() }; if (n.icon !== prof.icon || n.rp !== prof.rp) { prof = n; await F.set(R('prof/' + me.uid), n).catch(() => { }); } }
+export async function syncProf() { if (!me || !prof?.name) return; S.d.name = prof.name; const n = { ...prof, icon: face(), rp: rp() }; if (n.icon !== prof.icon || n.rp !== prof.rp) { prof = n; await F.set(R('prof/' + me.uid), n).catch(() => { }); } }
 async function setName(s) { const n = clean(s); if (!n) return A.toast('名前を入れてほしい'); try { let c = prof?.code; for (let i = 0; !c && i < 5; i++) { const t = code6(); await F.set(R('codes/' + t), me.uid).then(() => c = t, () => { }); } if (!c) throw new Error('code'); const p = { name: n, code: c, icon: face(), rp: rp() }; await F.set(R('prof/' + me.uid), p); prof = p; S.d.name = n; save(); A.toast(`「${n}」で登録した`); draw(); } catch (e) { bad(e); } }
 // ---- フレンド ----
 async function ask(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) return A.toast('6文字のコードを入れてほしい'); if (c === prof.code) return A.toast('それは自分のコード'); const u = (await F.get(R('codes/' + c))).val(); if (!u) return A.toast('そのコードの人は見つからない'); if (fr[u]) return A.toast('もうフレンドになっている'); if (rq[u]) return accept(u); await F.set(R(`req/${u}/${me.uid}`), F.serverTimestamp()); A.toast('申請を送った。相手が受けると、フレンドになる'); }
@@ -94,7 +94,7 @@ export function match(k, cpu) {
   if (k === 'teras') return A.toast('テラスファイトは調整中');
   if (!me || !prof?.name || !up) { A.open('対戦の相手', `<div class="pn"><p>${!me ? 'Googleでログインすると、ほかのプレイヤーと対戦できる。' : !up ? 'いまは通信がつながっていない。' : '先に、フレンド画面でプレイヤー名を決めてほしい。'}</p><div class="row">${!me ? '<button class="go" data-a="in">Googleでログイン</button>' : '<button class="go" data-a="fr">フレンド画面へ</button>'}${k === 'rank' ? '' : '<button data-a="cp">コンピューターと対戦</button>'}</div></div>`); A.bind({ in: () => login(), fr: () => friends(() => A.versus()), cp: cpu, x: () => A.versus() }); return; }
   if (room?.k === 'match') { leaveRoom().then(() => match(k, cpu)).catch(bad); return; }
-  if (opt.cheat) { A.toast('チート垢の相手さがしは、コンピューターが相手になる。人との対戦は、フレンドのパーティで'); return cpu(); } if (room) { A.toast('パーティ中は、フレンド画面から対戦を始める'); return friends(() => A.versus()); } seek(k, cpu).catch(e => { mmStop(); bad(e); A.toast(err); A.versus(); });
+  if (k === 'rank' && opt.cheat) { A.toast('チート中のランクマッチは、コンピューターが相手になる'); return cpu(); } if (room) { A.toast('パーティ中は、フレンド画面から対戦を始める'); return friends(() => A.versus()); } seek(k, cpu).catch(e => { mmStop(); bad(e); A.toast(err); A.versus(); });
 }
 function mmStop() { const s = mm; if (!s) return; mm = null; s.stop = 1; s.cut?.(); clearInterval(s.iv); F.remove(s.ref).catch(() => { }); F.onDisconnect(s.ref).cancel().catch(() => { }); }
 async function seek(k, cpu, t0 = performance.now()) {
@@ -134,7 +134,7 @@ export async function resume(h) {
     await wait(.12); if (id === rs && k !== 'ask' && !cloud.found && !A.shown('つづきから')) { rs++; return; }
   }
 }
-export const saveBox = () => `<p style="font-size:13px">${window.CHEAT ? 'チート垢のデータは、この端末のブラウザにだけ保存する。Googleアカウントのセーブには入らない。' : me ? `Googleアカウントに自動で保存している。何もしなくてよい。別の端末でも、同じアカウントでログインすれば続きから遊べる。<br><b id="svm">${mark()}</b>` : 'Googleでログインすると、自動で保存され、別の端末でも続きから遊べる。'}</p><div class="row"><button class="go" data-a="gg">${me ? 'アカウントとフレンド' : 'Googleでログイン'}</button></div>`;
+export const saveBox = () => `<p style="font-size:13px">${me ? `Googleアカウントに自動で保存している。何もしなくてよい。別の端末でも、同じアカウントでログインすれば続きから遊べる。<br><b id="svm">${mark()}</b>` : 'Googleでログインすると、自動で保存され、別の端末でも続きから遊べる。'}</p><div class="row"><button class="go" data-a="gg">${me ? 'アカウントとフレンド' : 'Googleでログイン'}</button></div>`;
 // ---- フレンド画面 ----
 let view0 = null; const lamp = o => `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${o ? '#58e070' : '#807870'}"></i>`;
 export function friends(b) { view0 = typeof b === 'function' ? b : b?.back || view0; view = 1; paint(); }
