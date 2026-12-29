@@ -4,6 +4,7 @@ import * as F from './fb.js';
 import CFG from './fbcfg.js';
 import { Host, Guest } from './net.js';
 import * as PT from './party.js';
+import { Camp } from './camp.js';
 import { Battle } from './battle.js';
 import * as GS from './gassen.js';
 import { VS, CPUN, cpuTeam, vsUnit } from './versus.js';
@@ -71,17 +72,31 @@ const undesc = d => d.t === 's' ? serQ(d) : d.t === 'q' ? Q[d.i] : d.t === 'f' ?
 let sr = null; const serQ = d => serParts(d.b ? { series: 1, bossf: 217, lv: d.lv, hard: d.h, title: '女神戦' } : Q[d.i], d.lv, d.h || 0)[d.p], serKey = d => [d.b ? 1 : 0, d.i, d.lv, d.h || 0].join(), serBan = d => sr && sr.r === room && sr.key === serKey(d) ? new Set(sr.used.slice(0, d.p).flat()) : new Set();
 // その話が、物語の何番目か。物語でなければ -1
 const tale = d => d && (d.t === 'q' || d.t === 's' && !d.b) ? d.i : -1;
-function openSer(d) {
-  const q = serQ(d), c = { k: 'q', d, team: q.team, t: `女神戦　${['一', '二', '三'][d.p]}戦目`, sub: `${d.b ? `ボスファイト ${['思い出の強さ', '本気', '極み'][d.h || 0]}` : `物語 ${Q[d.i].ch}章 第${Q[d.i].no}話`}　${['右の羽', '左の羽', '創造女神'][d.p]}`, lv: q.lv }; const n = mates().length; if (n > 5) return A.toast('いっしょに行けるのは5人まで'); const e = why(c); if (e) return A.deny(e.say); openLob(c);
+function openSer(d, cin) {
+  const q = serQ(d), c = { k: 'q', d, team: q.team, t: `女神戦　${['一', '二', '三'][d.p]}戦目`, sub: `${d.b ? `ボスファイト ${['思い出の強さ', '本気', '極み'][d.h || 0]}` : `物語 ${Q[d.i].ch}章 第${Q[d.i].no}話`}　${['右の羽', '左の羽', '創造女神'][d.p]}`, lv: q.lv }; if (cin) return openLob({ ...c, in: cin }); const n = mates().length; if (n > 5) return A.toast('いっしょに行けるのは5人まで'); const e = why(c); if (e) return A.deny(e.say); openLob(c);
 }
 export function series(q) {
-  if (!room || room.k !== 'party' || mates().length < 2) return false; if (!room.host) { A.deny(); return true; } const d = { t: 's', p: 0, b: q.bossf ? 1 : 0, i: q.bossf ? 217 : q.i, lv: q.lv, h: q.hard || 0 }; if (sr && sr.r === room && sr.key === serKey(d)) d.p = sr.p; openSer(d); return true;
+  if (!room || room.k !== 'party' || mates().length < 2) return false; if (!room.host) { A.deny(); return true; } const d = { t: 's', p: 0, b: q.bossf ? 1 : 0, i: q.bossf ? 217 : q.i, lv: q.lv, h: q.hard || 0 }; sr = null; openSer(d); return true;
 }
 // 1つの戦いが終わった。勝ったら次へ、負けたら同じ戦いを、もう一度さそう。三つとも勝ったら、ためた報酬を返す
-export function serDone(win, L) { const s = sr; if (!s) return { L, used: [] }; s.t = performance.now(); if (!win) { s.go = 1; return { L, used: [] }; } s.loot = serSum(s.loot, L); if (s.p < 2) { s.p++; s.go = 1; return { L, used: [] }; } sr = null; return { L: s.loot, used: s.used.flat() }; }
+export function serDone(win, L) { const s = sr; if (!s) return { L, used: [] }; s.t = performance.now(); if (ses?.H) s.in = [me.uid, ...ses.H.B.pl.map(p => p.uid)]; if (!win) { s.go = 1; return { L, used: [] }; } s.loot = serSum(s.loot, L); if (s.p < 2) { s.p++; s.go = 1; return { L, used: [] }; } sr = null; return { L: s.loot, used: s.used.flat() }; }
+// ---- 待機所。戦いと戦いの間、隠れ家に戻らずに集まる所 ----
+let camp = null, qs = 0;
+export function campOpen() { camp?.dispose(); camp = new Camp(A.env, sr?.p ?? 0); qs = 0; paintCamp(); }
+export function campClose() { camp?.dispose(); camp = null; }
+export function campUp(dt) { if (camp) camp.up(dt); }
+// クエストをやめる。リーダーがやめると全員が終わり、仲間がやめると残った人で続ける
+export function serQuit() { const s = sr, h = room?.host; sr = null; if (!s || s.r !== room) return; edit = 0; if (h) { lob = null; mg = {}; F.update(R(`rooms/${room.id}/m`), { call: JSON.stringify({ lob: 1, gid: ++room.gid, end: 1, x: 'リーダーがクエストをやめた' }), cfg: null }).catch(() => { }); } else { mg = ml ? { gid: ml.gid, nx: 1 } : {}; ml = null; } pushG(); }
+const campQuit = () => { if (performance.now() - qs > 4000) { qs = performance.now(); return A.toast(room?.host ? 'もう一度押すと、全員でクエストをやめて帰る' : 'もう一度押すと、クエストをやめて帰る'); } serQuit(); A.campOut(); };
+function paintCamp(c, L, I) {
+  if (!sr || edit || !A.free()) return; if (!c) { A.open('待機所', '<div class="pn"><h3>みんなを待っている</h3><p>全員がそろうと、次の戦いの準備ができる。</p><div class="row"><button data-a="no" class="red">クエストをやめる</button></div></div>', { close: false, cls: 'cmp' }); A.bind({ no: campQuit }); return; }
+  camp?.set(L.map(x => ({ uid: x.u, name: x.p.name, ok: x.ok ? 1 : 0, ids: (x.us || []).map(u => u.id).filter(i => M[i]) }))); const n = L.filter(x => x.ok).length, p = c.d.p;
+  A.open('待機所', `<div class="pn"><h3 style="font-size:18px">次は　${['一', '二', '三'][p]}戦目　${['右の羽', '左の羽', '創造女神'][p]}</h3><p>めやす Lv${c.lv}　味方は、全員あわせて${maxOf(c)}体。${p ? '前の戦いに出た子は、もう出られない。' : ''}</p><div class="row"><button class="go" data-a="ok" style="flex:2;font-size:17px" ${I.ok ? 'disabled' : ''}>${I.ok ? `ほかの人を待っている(${n}/${L.length}人)` : `準備OK(${n}/${L.length}人)`}</button><button data-a="ed" style="flex:1">編成を変える</button></div><div class="lbs">${L.map(x => `<div class="lb ${x.ok ? 'ok' : ''}"><span><b>${esc(x.p.name)}${x.u === room.hid ? '<small style="display:inline;color:var(--go)">　リーダー</small>' : ''}</b><small>${x.L ? x.n + '体が出る' : 'まだ来ていない'}</small></span><i class="us">${(x.us || []).map(u => th(u.id)).join('')}</i><em>${x.ok ? '準備OK' : '準備中'}</em></div>`).join('')}</div><div class="row"><button data-a="no" class="red">クエストをやめる</button></div></div>`, { close: false, cls: 'cmp' });
+  A.bind({ ok: () => { if (!I.L?.length) return A.toast('隊に、だれもいない'); setOk(c); }, ed: () => editTeam(c), no: campQuit });
+}
 setInterval(() => {
-  const s = sr; if (!s) return; if (s.r !== room) { sr = null; return; } if (!s.go || lob || !A.free()) return; const P = mates(); if (!room.host || P.length < 2) { s.go = 0; return; }
-  if (performance.now() - s.t < 20000 && P.some(u => u !== me.uid && s.in.includes(u) && s.r.p[u].q !== s.gid)) return; s.go = 0; openSer({ ...s.d, p: s.p });
+  const s = sr; if (A?.camp?.() && (!s || s.r !== room)) { sr = null; edit = 0; return A.campOut(); } if (!s) return; if (s.r !== room) { sr = null; return; } if (!s.go || lob || !A.camp() || !room.host) return; const P = mates().filter(u => s.in.includes(u));
+  if (performance.now() - s.t < 15000 && P.some(u => u !== me.uid && room.p[u].q !== s.gid)) return; s.go = 0; openSer({ ...s.d, p: s.p }, P);
 }, 500);
 // ---- パーティ: 出発の確認、対戦の準備、ホームの位置 ----
 // 部屋の決まりで使える項目は増やせないので、リーダーの知らせは m/call、自分の知らせは p/自分/g の文字の中に入れる
@@ -104,18 +119,20 @@ const mine = c => { if (c.k === 'v') return pack(A.vsTeam().map(u => vsUnit(u)))
 const share = (max, len) => { const n = len.map(() => 0); for (let k = 0, i = 0, g = 0; k < max && g < 99 && len.length; g++, i = (i + 1) % len.length) if (n[i] < len[i]) { n[i]++; k++; } return n; };
 const GAMES = { solo: '5対5', gas: '百鬼合戦', double: 'ダブルバトル' }, seatN = c => c.vs === 'double' ? 2 : 5;
 function rows(c) {
-  const r = room, L = mates().map(u => { const g = u === me.uid ? { gid: c.gid, L: mg.L || (mg.L = mine(c)), ok: r.host ? lob?.ok : mg.ok } : r.G[u] || {}, on = g.gid === c.gid; return { u, p: r.p[u], L: on && g.L || null, ok: on && g.ok === c.v, no: on && g.no, side: c.sides?.[u] || 0 }; });
+  const r = room, L = mates().filter(u => !c.in || c.in.includes(u)).map(u => { const g = u === me.uid ? { gid: c.gid, L: mg.L || (mg.L = mine(c)), ok: r.host ? lob?.ok : mg.ok } : r.G[u] || {}, on = g.gid === c.gid; return { u, p: r.p[u], L: on && g.L || null, ok: on && g.ok === c.v, no: on && g.no, side: c.sides?.[u] || 0 }; });
   const put = (Z, f) => Z.forEach((x, i) => { x.n = f[i]; x.us = (x.L || []).slice(0, x.n); }); if (c.k === 'q') put(L, share(maxOf(c), L.map(x => x.L ? x.L.length : maxOf(c)))); else for (const s of [0, 1]) { const Z = L.filter(x => x.side === s); put(Z, c.vs === 'double' ? Z.map((x, i) => i ? 2 : 3) : share(5, Z.map(x => x.L ? x.L.length : 5))); } return L;
 }
-const TT = c => c.k === 'q' ? '出発の確認' : '対戦の準備', shownLob = () => A.shown('出発の確認') || A.shown('対戦の準備');
+const TT = c => c.k === 'q' ? '出発の確認' : '対戦の準備', shownLob = () => A.shown('待機所') || A.shown('出発の確認') || A.shown('対戦の準備');
+const setOk = c => { if (room.host) lob.ok = lob.v; mg.ok = c.v; pushG(); paintLob(); lobTick(); };
+function editTeam(c) { const h = room.host; const g0 = c.gid; edit = 1; if (h) lob.ok = 0; mg.ok = 0; pushG(); A.forms(c.k === 'v' ? 'vs' : KEY[c.team] || 'team', () => { edit = 0; const q = lob || ml; if (q?.gid !== g0) { A.shut(); return; } mg.L = mine(q); pushG(); paintLob(); }, c.d?.t === 's' ? { ban: serBan(c.d) } : undefined); }
 function paintLob() {
-  const c = lob || ml; if (!c || !room || edit) return; if (!A.free()) return; const h = room.host, L = rows(c), I = L.find(x => x.u === me.uid); if (!I) return; view = null;
+  const c = lob || ml; if (!c || !room || edit) return; if (!A.free()) return; const h = room.host, L = rows(c), I = L.find(x => x.u === me.uid); if (!I) return; view = null; if (c.in) return paintCamp(c, L, I);
   const one = x => `<div class="lb ${x.ok ? 'ok' : ''}">${M[x.p.icon] ? th(x.p.icon) : ''}<span><b>${esc(x.p.name)}${x.u === room.hid ? '<small style="display:inline;color:var(--go)">　リーダー</small>' : ''}</b><small>${x.L ? `${x.n}体が出る` : x.no ? '' : '編成を読みこんでいる'}${c.k === 'q' && x.p.prog < tale(c.d) ? '　この話はまだ(待機画面で参加)' : ''}</small></span><i class="us">${(x.us || []).map(u => th(u.id)).join('')}</i><em>${x.ok ? '確認した' : x.no ? esc(x.no) : '確認待ち'}</em>${c.k === 'v' && (h || x.u === me.uid) ? `<button data-a="mv:${x.u}" style="padding:2px 9px;min-height:30px">${x.side ? '赤組へ' : '白組へ'}</button>` : ''}</div>`;
   const side = s => { const Z = L.filter(x => x.side === s), cp = Math.max(0, (c.vs === 'double' ? 2 : 1) - Z.length); return `<div class="pn"><h3 style="color:${s ? '#eef4ff' : '#ff9a80'}">${s ? '白組' : '赤組'}　${Z.reduce((a, x) => a + (x.n || 0), 0) + (cp ? c.vs === 'double' ? cp === 2 ? 5 : 2 : 5 : 0)}体</h3><div class="lbs">${Z.map(one).join('')}${cp ? '<div class="lb ok"><span><b>コンピューター</b><small>空いている席に入る</small></span></div>' : ''}</div></div>`; };
   const n = L.filter(x => x.ok).length, spoil = c.k === 'q' && S.d.prog < tale(c.d);
   const bt = `<div class="row" style="margin:8px 0"><button class="go" data-a="ok" style="flex:2;font-size:18px" ${I.ok ? 'disabled' : ''}>${I.ok ? `ほかの人を待っている(${n}/${L.length}人)` : `確認(${n}/${L.length}人)`}</button><button data-a="ed" style="flex:1">キャラを変える</button><button data-a="no" class="red">${h ? 'やめる' : '見送る'}</button></div>`;
   A.open(TT(c), `${c.k === 'q' ? `<div class="two"><div class="pn"><h3 style="font-size:20px">${esc(c.t)}</h3><p>${esc(c.sub)}　めやす Lv${c.lv}</p><p>味方は、全員あわせて${maxOf(c)}体。リーダーから順に、多く出す。</p>${c.d.t === 's' ? c.d.p < 2 ? '<p><b>ここで戦ったキャラは、このあとの戦いに出られない。</b></p>' : '<p><b>これが最後の戦い。</b>これまでに戦ったキャラは、女神の糸につかまっている。</p>' : ''}${spoil ? '<p style="color:#ffd98a">まだ解放していない物語。会話とムービーの間は、待機画面になる。物語が進むのは、リーダーだけ。</p>' : tale(c.d) >= 0 && !h ? '<p>物語が進むのは、リーダーだけ。</p>' : ''}${bt}</div><div class="pn"><div class="lbs">${L.map(one).join('')}</div></div></div>` : `<h3 style="margin:0 0 6px">${esc(c.t)}　<small>1組5体。人数で分け合う。組をかえると、確認はやり直しになる。</small></h3>${bt}<div class="lbv">${side(0)}${side(1)}</div>`}`, { close: false });
-  A.bind({ ok: () => { if (!I.L?.length) return A.toast('隊に、だれもいない'); if (c.k === 'v' && I.L.length < I.n) return A.toast('対戦に出すモンスターが足りない'); if (h) lob.ok = lob.v; mg.ok = c.v; pushG(); paintLob(); lobTick(); }, ed: () => { const g0 = c.gid; edit = 1; if (h) lob.ok = 0; mg.ok = 0; pushG(); A.forms(c.k === 'v' ? 'vs' : KEY[c.team] || 'team', () => { edit = 0; const q = lob || ml; if (q?.gid !== g0) { A.shut(); return; } mg.L = mine(q); pushG(); paintLob(); }, c.d?.t === 's' ? { ban: serBan(c.d) } : undefined); }, no: () => { if (h) cancel('リーダーが取りやめた'); else { mg.nx = 1; pushG(); ml = null; A.shut(); A.toast('見送った'); } }, mv: u => { if (h) move(u); else { mg.sd = I.side ? 0 : 1; mg.sr = (mg.sr || 0) + 1; mg.ok = 0; pushG(); } } });
+  A.bind({ ok: () => { if (!I.L?.length) return A.toast('隊に、だれもいない'); if (c.k === 'v' && I.L.length < I.n) return A.toast('対戦に出すモンスターが足りない'); setOk(c); }, ed: () => editTeam(c), no: () => { if (h) cancel('リーダーが取りやめた'); else { mg.nx = 1; pushG(); ml = null; A.shut(); A.toast('見送った'); } }, mv: u => { if (h) move(u); else { mg.sd = I.side ? 0 : 1; mg.sr = (mg.sr || 0) + 1; mg.ok = 0; pushG(); } } });
 }
 const sendLob = () => { const { ok, sr, q, ...c } = lob; return F.update(R(`rooms/${room.id}/m`), { call: JSON.stringify({ lob: 1, ...c }), cfg: null }).catch(bad); };
 function openLob(c) { const r = room; lob = { gid: ++r.gid + Date.now() % 1e11, v: 1, ok: 0, sr: {}, ...c }; edit = 0; mg = { gid: lob.gid, L: mine(lob) }; pushG(); F.remove(R(`rooms/${r.id}/f`)).catch(() => { }); sendLob(); paintLob(); }
@@ -123,9 +140,11 @@ function move(u) { const to = lob.sides[u] ? 0 : 1; if (Object.keys(lob.sides).f
 function cancel(t, say) { const g = lob?.gid; lob = null; edit = 0; mg = {}; pushG(); if (room) F.update(R(`rooms/${room.id}/m`), { call: JSON.stringify({ lob: 1, gid: g, x: t }), cfg: null }).catch(() => { }); A.shut(); say ? A.deny(say) : A.toast(t); }
 // リーダーの端末: 仲間の返事を見て、組がえを受けつけ、全員がそろったら始める
 function lobTick() {
-  const r = room; if (!r || r.k !== 'party') return; if (!r.host) { if (ml) paintLob(); return; } if (!lob || lob.go) return; const P = mates(), c = lob; if (P.length < 2) return cancel('仲間がいなくなったので、取りやめた');
-  for (const u of P) { const g = r.G[u]; if (u !== me.uid && g?.gid === c.gid && g.nx) return cancel(`${r.p[u].name}が見送った`); }
-  if (c.k === 'q') { const e = why(c); if (e) return cancel(e.t, e.say); }
+  const r = room; if (!r || r.k !== 'party') return; if (!r.host) { if (ml) paintLob(); return; } if (!lob || lob.go) return; const c = lob, P = mates().filter(u => !c.in || c.in.includes(u)); if (P.length < 2 && !c.in) return cancel('仲間がいなくなったので、取りやめた');
+  // 待機所: 抜けた人をのぞいて、残った人だけで続ける
+  if (c.in) { const L = P.filter(u => u === me.uid || !(r.G[u]?.gid === c.gid && r.G[u].nx)); if (L.length < c.in.length) { c.in = L; c.v++; c.ok = mg.ok = 0; pushG(); sendLob(); A.toast('仲間がぬけた。もう一度、準備をたしかめよう'); } }
+  else for (const u of P) { const g = r.G[u]; if (u !== me.uid && g?.gid === c.gid && g.nx) return cancel(`${r.p[u].name}が見送った`); }
+  if (c.in) { } else if (c.k === 'q') { const e = why(c); if (e) return cancel(e.t, e.say); }
   else { let ch = 0; const n = s => Object.values(c.sides).filter(x => x === s).length; for (const u in c.sides) if (!P.includes(u)) { delete c.sides[u]; ch = 1; } for (const u of P) { if (!(u in c.sides)) { if (P.length > seatN(c) * 2) return cancel('人数が多すぎるので、取りやめた'); const e = why(c); if (e) return cancel(e.t, e.say); c.sides[u] = n(0) <= n(1) ? 0 : 1; ch = 1; } const g = r.G[u]; if (g?.gid === c.gid && g.sr > (c.sr[u] || 0)) { c.sr[u] = g.sr; if (g.sd !== c.sides[u] && n(g.sd ? 1 : 0) < seatN(c)) { c.sides[u] = g.sd ? 1 : 0; ch = 1; } } } if (ch) { c.v++; c.ok = mg.ok = 0; pushG(); sendLob(); } }
   paintLob(); const L = rows(c); if (L.every(x => x.ok && x.L?.length && !x.no)) { c.go = 1; lobGo(c, L).catch(e => { console.warn(e); lob = null; A.fail(e); }); }
 }
@@ -138,7 +157,7 @@ async function lobGo(c, L) {
 // 仲間の端末: リーダーからの知らせ
 function onLobby(r, c, g) {
   if (g && g.gid === r.cg && g.gid !== r.gg) { r.gg = g.gid; const p = g.pl.find(p => p.uid === me.uid); ml = null; edit = 0; if (p) launch(r, g, p).catch(A.fail); return; }
-  if (!c?.lob) { if (ml && !g) closeLob(); return; } if (c.x) { if (ml?.gid === c.gid) { closeLob(); A.toast(c.x); } return; } if (mg.nx && mg.gid === c.gid) return; const fresh = ml?.gid !== c.gid; ml = { ...c, late: 0 }; r.cg = c.gid; if (fresh) { edit = 0; mg = { gid: c.gid, L: mine(c) }; ml.late = 1; late1(); } else paintLob();
+  if (!c?.lob) { if (ml && !g) closeLob(); return; } if (c.end) { if (sr) { sr = null; ml = null; mg = {}; edit = 0; pushG(); if (A.camp()) { A.toast(c.x); A.campOut(); } } return; } if (c.in && (!c.in.includes(me.uid) || !sr)) { if (c.in.includes(me.uid) && mg.gid !== c.gid) { r.cg = c.gid; mg = { gid: c.gid, nx: 1 }; pushG(); } return; } if (c.x) { if (ml?.gid === c.gid) { closeLob(); A.toast(c.x); } return; } if (mg.nx && mg.gid === c.gid) return; const fresh = ml?.gid !== c.gid; ml = { ...c, late: 0 }; r.cg = c.gid; if (fresh) { edit = 0; mg = { gid: c.gid, L: mine(c) }; ml.late = 1; late1(); } else paintLob();
 }
 function late1() { if (A.free()) { ml.late = 0; if (mg.no) delete mg.no; pushG(); paintLob(); } else if (!mg.no) { mg.no = '別のことをしている'; pushG(); } }
 function closeLob() { ml = null; mg = {}; if (edit || shownLob()) A.shut(); edit = 0; pushG(); }
@@ -169,7 +188,7 @@ const late = f => LAG ? setTimeout(f, LAG + Math.random() * LAG * .3) : f(); // 
 async function launch(r, g, p) {
   mmStop(); view = null; let q; if (g.v) { const ot = g.pl.find(x => x.side !== p.side); q = g.v.gas ? GS.netQ(g.v) : A.vsQ({ ...g.v, b: g.v.b, opp: g.v.rank ? ot?.rp : 0, me: 0 }); } else { q = { ...undesc(g.d) }; const d = g.d; if (d.t === 's') { if (!sr || sr.r !== r || sr.key !== serKey(d) || !d.p) sr = { r, key: serKey(d), used: [], T: [], loot: null }; Object.assign(sr, { d, p: d.p, go: 0, gid: g.gid, in: g.pl.map(x => x.uid) }); sr.used[d.p] = g.team.filter(u => u.own === p.i).map(u => u.u); sr.T[d.p] = g.team; if (g.th) { q.thrall = g.th; q.also = [...q.also, ...g.th.flat().map(u => u.id)]; } } } PT.endBattle(); mg = {}; hp = 0; pushG(); lob = ml = null; const s = ses = { r, g, p, q0: null, n: 0 };
   s.net = { i: p.i, rp: g.rp, host: p.i === 0, names: g.pl.map(x => x.name), party: r.k === 'party',
-    make: (...a) => { if (p.i === 0) { const B = new (q.gas ? GS.Gassen : Battle)(...a); s.H = new Host(B, { send: m => { m.g = g.gid; F.set(R(`rooms/${r.id}/f/${m.n % 40}`), JSON.stringify(m)).catch(() => { }); } }, g.pl.slice(1)); s.B = B; return B; } const B = s.B = new (q.gas ? GS.guestOf(Guest) : Guest)(...a, { i: p.i, side: p.side, sp: S.d.prog < tale(g.d) }, { send: m => { m.g = g.gid; m.n = ++s.n; F.set(R(`rooms/${r.id}/i/${me.uid}`), JSON.stringify(m)).catch(() => { }); }, bye() { if (!s.bye) { s.bye = 1; if (room === r && r.k === 'party') F.set(R(`rooms/${r.id}/p/${me.uid}/q`), g.gid).catch(() => { }); } } }); return B; },
+    make: (...a) => { campClose(); if (p.i === 0) { const B = new (q.gas ? GS.Gassen : Battle)(...a); s.H = new Host(B, { send: m => { m.g = g.gid; F.set(R(`rooms/${r.id}/f/${m.n % 40}`), JSON.stringify(m)).catch(() => { }); } }, g.pl.slice(1)); s.B = B; return B; } const B = s.B = new (q.gas ? GS.guestOf(Guest) : Guest)(...a, { i: p.i, side: p.side, sp: S.d.prog < tale(g.d) }, { send: m => { m.g = g.gid; m.n = ++s.n; F.set(R(`rooms/${r.id}/i/${me.uid}`), JSON.stringify(m)).catch(() => { }); }, bye() { if (!s.bye) { s.bye = 1; if (room === r && r.k === 'party') F.set(R(`rooms/${r.id}/p/${me.uid}/q`), g.gid).catch(() => { }); } } }); return B; },
     ready: async B => { const gone = u => { const x = r.p[u]; return !x || x.q === g.gid; }; if (p.i === 0) { s.cut = [F.onChildAdded(R(`rooms/${r.id}/i`), inp), F.onChildChanged(R(`rooms/${r.id}/i`), inp)]; function inp(x) { const m = J(x.val()), k = x.key; if (m?.g === g.gid) late(() => s.H.input(k, m)); } await until(() => g.pl.slice(1).every(x => gone(x.uid) || r.p[x.uid].rd === g.gid), 45); const drop = () => { for (const x of g.pl.slice(1)) if (gone(x.uid) || s.late?.has(x.uid)) s.H.drop(x.uid); }; s.late = new Set(g.pl.slice(1).filter(x => !gone(x.uid) && r.p[x.uid].rd !== g.gid).map(x => x.uid)); s.people = drop; s.first = drop; } else { let k = -1; const f = x => { const m = J(x.val()); if (!m || m.g !== g.gid || m.n <= k) return; if (k >= 0 && m.n !== k + 1) B.nd++; k = m.n; late(() => B.feed(m)); }; s.cut = [F.onChildAdded(R(`rooms/${r.id}/f`), f), F.onChildChanged(R(`rooms/${r.id}/f`), f)]; await F.set(R(`rooms/${r.id}/p/${me.uid}/rd`), g.gid); const ok = await until(() => B.inbox.some(m => m.o?.some(o => o[0] === '+' && o[7]?.data)), 60); if (!ok) throw new Error('host'); B.rx = performance.now(); } },
     begun: () => s.first?.(), quit: () => { s.quit = 1; } };
   const own = g.team.filter(u => u.own === p.i); await A.start(q, g.team, { quick: 1, net: s.net, own });
