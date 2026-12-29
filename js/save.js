@@ -7,8 +7,9 @@ export const opt = Object.assign({ bgm: .5, se: .7, q: 1, cam: 1, cheat: false, 
 /* 製品版ではチートを使わない。テストの時だけ、開いたあとに opt を直接変える */
 opt.cheat = opt.skip = opt.god = opt.onehit = false;
 export const saveOpt = () => wr(OKEY, opt);
+import { palFix } from './paldata.js';
 function fix(s) {
-  if (!s || typeof s !== 'object' || !Array.isArray(s.box)) return null; const f = fresh(), o = { ...f, ...s, item: { ...f.item, ...s.item }, rank: { ...f.rank, ...s.rank } };
+  if (!s || typeof s !== 'object' || !Array.isArray(s.box)) return null; palFix(s); const f = fresh(), o = { ...f, ...s, item: { ...f.item, ...s.item }, rank: { ...f.rank, ...s.rank } };
   o.box = o.box.filter(u => u && M[u.id]).map(u => ({ ...u, exp: +u.exp || 0, star: Math.max(0, Math.min(5, u.star | 0)), eq: { w: GEAR[u.eq?.w] ? u.eq.w : null, a: GEAR[u.eq?.a] ? u.eq.a : null }, lv: Math.min(MAXLV, Math.max(1, u.lv | 0)) }));
   for (const k in o.item) o.item[k] = Math.max(0, o.item[k] | 0); o.gold = Math.max(0, o.gold | 0); o.prog = Math.max(0, o.prog | 0); const ids = new Set(o.box.map(u => u.u)); for (const [k, n] of [['team', 5], ['teamR', 5], ['team7', 7]]) o[k] = (o[k] || []).filter((i, j, a) => ids.has(i) && a.indexOf(i) === j).slice(0, n); if (!s.v5) { for (const u of o.box) u.sk = roleOf(u) === 'H' ? 'cure' : 'own'; o.rgi ||= {}; } for (const g of [o.gi, o.rgi]) for (const i in g) if (!((g[i] | 0) > 0) || !M[i]) delete g[i]; if (!o.team.length) o.team = o.box.slice(0, 5).map(u => u.u); return o;
 }

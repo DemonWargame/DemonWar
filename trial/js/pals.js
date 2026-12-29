@@ -3,7 +3,7 @@ import * as T from 'three';
 import { cl, lp, ss, eo, rr } from './film.js';
 import { EC } from './fx.js';
 import { M, EL, ROLE } from './data.js';
-import { PALS } from './paldata.js';
+import { PAL3 } from './paldata.js';
 import { S, save, addMon } from './save.js';
 import { playScene, put, gone, talk, KI, big } from './scene.js';
 import { th } from './thumbs.js';
@@ -12,21 +12,13 @@ import * as REC from './paudio.js';
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 // 二つ名 / 選ぶ時の見た目 / 出てき方 / せりふ3つ(3つ目が決めぜりふ) / シラヌイの返事
 const P = {
-  69: ['迷子の豆柴', 'まんまるで、首に<br>ちょうちんをさげた子犬', 'run', 'わふっ！ ……あの、ここ、どこですか？', 'ぼく、ずっと迷子で。みんなの声が、鈴の音で消えちゃって……。', 'ぼくも、おかしくなったみんなを、助けたいんだ！', '道案内は、まかせられないな。……でも、来い。'],
-  70: ['はらぺこ雷神', '雷さまの太鼓をしょった<br>小さなねずみ', 'zig', 'チュチュッ！ ばれたなら、しかたない！', '仲間の目が、みんな、むらさきになっちまったんだ。', 'オイラも、おかしくなったみんなを、助けたいんだ！', 'わかった。その太鼓、夜はたたくなよ。'],
   71: ['手のり竜', 'たまごのからをかぶった<br>ちびの竜', 'leap', 'がおーっ！ ……こわかった？', 'たまごの中まで、鈴の音がしたの。みんな、泣いてた。', 'ぼくも、おかしくなったみんなを、助けたいんだ！', 'こわくはない。……でも、いい声だ。'],
-  72: ['みね打ちの侍', '大きなあごが、刀みたいな<br>クワガタ', 'flip', 'かくれ身の術、見やぶられたか。', '森の虫たちが、正気をうしなった。この刀で、斬りたくはない。', 'それがしも、おかしくなった皆を、助けたいのでござる！', '斬らずに、助ける。……おれも、そうしたい。'],
-  73: ['三色だんごの武者', 'だんごのかぶとをかぶった<br>まるい、よろい武者', 'roll', 'おっと。丸まるのが、おそかったのう。', '村のだんごむしが、みな、うつろな目をしておるのじゃ。', 'わしも、おかしくなったみんなを、助けたいのじゃ！', 'たのもしいな。……その頭のだんご、食えるのか？'],
-  74: ['空から来た雲', '虹をしょった<br>もくもくの、ひつじ', 'float', 'めぇ……。見つかっちゃった。', 'みんな、ねむれないの。鈴が、ずっと鳴ってるんだって。', 'わたしも、おかしくなったみんなを、助けたいの！', 'おれの昼寝も、守ってくれるか。'],
   75: ['四つ葉の花ばち', 'はちみつのつぼをかかえた<br>ふわふわのハチ', 'swoop', 'ぶぶっ！？ み、見てませんよ！', '巣のみんなが、おなじことしか、言わなくなって……。', 'あたしも、おかしくなったみんなを、助けたいんです！', '心づよいな。……はちみつも、つくか？'],
   76: ['暗やみの道しるべ', '頭にちょうちんをともした<br>まんまるの魚', 'swim', 'ぷくぅ。あかり、消すの、わすれてた。', '暗い方へ歩いていく子を、たくさん、見たんだ。', 'おいらも、おかしくなったみんなを、助けたいんだ！', 'いい灯りだ。おれの火と、ならべよう。'],
-  77: ['二枚がさねのおばけ', '一本足で、はねまわる<br>かさのおばけ', 'hop', 'ばあっ！ ……あれ。おどろかない？', 'おどかしても、だれも、笑わなくなっちゃったの。', 'わたしも、おかしくなったみんなを、助けたいの！', 'おどろいたぞ。……すこしだけ。'],
-  78: ['厄よけの赤べこ', '首がゆらゆらゆれる<br>まっかな子牛', 'trot', 'もぉ〜。首がゆれて、草が鳴っちまったべ。', '村の子らが、遊びに来なくなってよ。目が、とろんとしてて……。', 'おらも、おかしくなったみんなを、助けたいんだべ！', 'うなずいてるのか、ゆれてるだけか、どっちだ。']
 };
 // ---- いつ、だれが出るか ----
-export const palWant = q => q.i === 1 && !q.job && !S.d.flags.pal;
-// 攻め、守りと回復、手助けから1匹ずつ。一度決まった3匹は、やり直しても変わらない
-export function palIds() { const f = S.d.flags, ok = f.palC?.length === 3 && f.palC.every(i => PALS.includes(i)), pk = L => L[Math.random() * L.length | 0]; if (!ok) f.palC = [pk([69, 70, 71, 72]), pk([73, 74, 75]), pk([76, 77, 78])].sort(() => Math.random() - .5); return f.palC; }
+export const palWant = q => q.i === 1 && S.d.prog === 1 && !q.job && !q.replay && !S.d.flags.pal; // 1-1を初めてクリアする時だけ
+export const palIds = () => PAL3;
 // ---- 草むら ----
 const NB = 24, blade = (V, C, I, x, z, h, w, a, lean, c0, c1) => { const n = V.length / 3, N = 5, q = [0, 0, 0]; for (let i = 0; i <= N; i++) { const t = i / N, k = w * (1 - t * t) * (.55 + .9 * t * (1 - t) + .45 * (1 - t)), b = lean * t * t * h, y = h * (t - .18 * lean * t * t); for (const s of [-1, 1]) { V.push(x + sn(a) * b + cs(a) * k * s, y, z + cs(a) * b - sn(a) * k * s); const m = Math.pow(t, .8) * (s > 0 ? 1 : .84); for (let j = 0; j < 3; j++) q[j] = lp(c0[j], c1[j], m); C.push(...q); } if (i < N) { const o = n + i * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } };
 class Thicket {
@@ -56,13 +48,6 @@ const mood = (f, k = 1) => f.gr({ exp: lp(1, .8, k), sat: 1.05, vig: lp(.45, .66
 const Z0 = -2.7, Z1 = .1, arc = (f, u, t, d, h) => { const q = cl(t / d); return [0, sn(q * PI) * h, lp(Z0, Z1, q), 0]; };
 const ENT = {
   leap: { m: 'leap', up: (f, u, t) => arc(f, u, t, .95, 1.7), at: .95 },
-  flip: { m: 'flip', d: 1, up: (f, u, t) => arc(f, u, t, 1, 2.4), at: 1 },
-  roll: { m: 'roll', d: .5, n: 3, up: (f, u, t) => { const q = eo(t / 1.35); return [.5 * sn(q * PI), Math.abs(sn(q * PI * 2.5)) * .35 * (1 - q), lp(Z0, Z1, q), 0]; }, at: 1.3 },
-  run: { fs: 6, up: (f, u, t) => { const q = cl(t / 1.35), a = q * PI * 1.5 - PI / 2; return q < 1 ? [cs(a) * 1.5 * (1 - q * .3) * ss(0, .2, q), sn(cl(t / .35) * PI) * .7, lp(Z0, Z1, q) + sn(q * PI) * .5, lp(.9, -.6, q) * (1 - ss(.8, 1, q))] : [0, 0, Z1, 0]; }, at: 1.35 },
-  zig: { fs: 6, up: (f, u, t) => { const Q = [[0, Z0], [-1.5, -1.6], [1.4, -.8], [0, Z1]], i = Math.min(2, t / .38 | 0), q = eo((t - i * .38) / .2), a = Q[i], b = Q[i + 1]; if (t < 1.2 && f.on(i * .38 + .04)) { f.bolt([a[0], .4, a[1]], [b[0], .4, b[1]], 't', .3, .3); f.sfx('el_t'); } return [lp(a[0], b[0], q), .06, lp(a[1], b[1], q), t < 1 ? Math.atan2(b[0] - a[0], b[1] - a[1]) : 0]; }, at: 1 },
-  hop: { m: 'hop', d: .46, n: 3, up: (f, u, t) => { const q = cl(t / 1.38); return [sn(q * PI * 2) * .5, Math.abs(sn(q * PI * 3)) * .55, lp(Z0, Z1, q), 0]; }, at: 1.38 },
-  trot: { fs: 3.4, up: (f, u, t) => { const q = cl(t / 1.4); return [0, sn(cl(t / .4) * PI) * .4, lp(Z0, Z1, q), .12 * sn(t * 9) * (1 - q)]; }, at: 1.4 },
-  float: { up: (f, u, t) => { const q = cl(t / 1.5); return [sn(q * PI * 1.5) * .5 * (1 - q), 1.9 * sn(Math.pow(q, .55) * PI), lp(Z0, Z1, ss(0, 1, q)), .5 * sn(q * PI)]; }, at: 1.45 },
   swoop: { fs: 4, up: (f, u, t) => { const q = cl(t / 1.45), a = q * PI * 2; return [sn(a) * 1.4 * (1 - q * .4), .5 + 1.5 * sn(q * PI) - .5 * q, lp(Z0, Z1, q) + (1 - cs(a)) * .3, sn(a + PI / 2) * .9 * (1 - q)]; }, at: 1.45, air: .0 },
   swim: { fs: 2, up: (f, u, t) => { const q = cl(t / 1.45); return [sn(q * PI * 2) * .6 * (1 - q), .7 * sn(q * PI) + .12 * sn(t * 6) * (1 - q), lp(Z0, Z1, ss(0, 1, q)), .5 * sn(q * PI * 2)]; }, at: 1.45 }
 };
@@ -100,13 +85,13 @@ function choose(ids, cb) {
   e.addEventListener('click', v => { const b = v.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.i) { cur = +b.dataset.i; sfx('tap'); for (const x of e.querySelectorAll('.pc')) x.classList.toggle('on', x === b); e.classList.add('pk'); ok.disabled = false; ok.textContent = 'きっと、この子だ！'; return; } sfx('ok'); e.remove(); cb(cur); }); return e;
 }
 // 選んだ子を仲間に加える。先に進んだデータでは、いまの隊に合わせた強さで来る
-function join(B, id) { const d = S.d, L = d.team.map(i => d.box.find(u => u.u === i)).filter(Boolean), av = L.length ? L.reduce((a, u) => a + u.lv, 0) / L.length : 1; if (!d.box.some(u => u.id === id)) addMon(id, { lv: Math.max(1, B.q.lv, Math.floor(av) - 2), story: 1 }); d.flags.pal = id; d.known[id] = 1; delete d.flags.palC; B.pal = id; save(); }
+function join(B, id) { const d = S.d, L = d.team.map(i => d.box.find(u => u.u === i)).filter(Boolean), av = L.length ? L.reduce((a, u) => a + u.lv, 0) / L.length : 1; if (!d.box.some(u => u.id === id)) addMon(id, { lv: Math.max(1, B.q.lv, Math.floor(av) - 2), story: 1 }); d.flags.pal = id; d.known[id] = 1; B.pal = id; save(); }
 export function palScene(B, done) {
-  if (B.auto || B.net || B.hk.opt.skip || !palWant(B.q)) { done(); return; } const ids = palIds(); save(); let ui = null;
-  B.ensure([1, ...ids]).then(() => { if (B.over || B.film) return done(); const X = { src: () => Promise.resolve(), ask: cb => { ui = choose(ids, id => { ui = null; join(B, id); cb(id); }); } }; const fin = () => { ui?.remove(); X.g?.dispose(); REC.close(1.2); done(); };
+  if (B.auto || B.net || B.hk.opt.skip || !palWant(B.q)) { done(); return; } const ids = palIds(); let ui = null;
+  B.ensure([1, ...ids]).then(() => { if (B.over) return done(); const X = { src: () => Promise.resolve(), ask: cb => { ui = choose(ids, id => { ui = null; join(B, id); cb(id); }); } }; const fin = () => { ui?.remove(); X.g?.dispose(); REC.close(1.2); done(); };
     const f = playScene(B, 'pal', fin, () => part1(X)); if (!f) return; const step = f.step, skip = f.skip; f.step = function (dt) { step.call(this, dt); if (!this.dead) X.g?.up(dt, this.T); };
     // とばしても、選ぶ所では必ず止まる
-    f.skip = function () { const w = this.S.findIndex(s => s.wait); if (this.i < w) { this.S[this.i]?.out?.(this); this.i = w - 1; this.next(); } else if (this.i > w) skip.call(this); }; }).catch(e => { console.error(e); ui?.remove(); done(); });
+    f.skip = function () { const w = this.S.findIndex(s => s.wait); if (this.i < w) { this.S[this.i]?.out?.(this); this.i = w - 1; this.next(); } else if (this.i > w) skip.call(this); }; }).catch(e => { console.error(e); ui?.remove(); S.d.flags.pal ? done() : choose(ids, id => { join(B, id); done(); }); }); // ムービーが出せない時も、選ぶことはできる(この機会は一度だけなので)
 }
 
 

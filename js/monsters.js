@@ -1,7 +1,7 @@
 // モンスター68体。番号|名前|属性|職|つくり|高さ|弱攻撃3段(型)|強攻撃 名前/型/攻撃の形/威力/物か魔|敵のときの技3つ|回避|レア度|図鑑の説明
 import { MON2 } from './n/mon.js';
 import { MON3, EVO3, FUSE3 } from './mon100.js';
-import { PRAW } from './paldata.js';
+import { PRAW, PEVO } from './paldata.js';
 const RAW = `
 1|シラヌイ|f|A|quad|1.35|clawR clawL flick|不知火ばらい/tailwhip/arc r3.4 a300/2.5/m|foxfire tailfan hisaki|spin|2|しっぽの先に不知火を宿したキツネ。人間に山を焼かれ、ひとりで立ち上がった。
 2|ガマゼン|w|T|heavy|1.7|punchR belly press|ガマ油プレス/slam/nova r3/2.4/p|tongue bellyquake oilpool|splash|1|座禅を組みすぎて石のように重くなった大ガマ。怒ると油をまく。
@@ -80,6 +80,6 @@ export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i) && !PALS.inc
 export const EVO = { 1: [59, 30, 12], 44: [45, 28, 10], 28: [57, 28, 10], 24: [58, 28, 10], 3: [41, 14, 5], 8: [21, 12, 4], 25: [24, 18, 6] };
 // 合成: 2体→1体
 export const FUSE = [[5, 14, 52], [13, 44, 54], [44, 62, 63], [8, 35, 66], [7, 12, 51], [27, 31, 60], [2, 11, 34], [4, 19, 55], [10, 22, 20], [39, 21, 64], [32, 9, 67], [27, 50, 68], [2, 53, 61], [37, 34, 56]];
-for (const k in EVO3) if (M[k] && M[EVO3[k][0]]) EVO[k] = EVO3[k]; FUSE.push(...FUSE3.filter(f => f.every(i => M[i])));
+Object.assign(EVO, PEVO); for (const k in EVO3) if (M[k] && M[EVO3[k][0]]) EVO[k] = EVO3[k]; FUSE.push(...FUSE3.filter(f => f.every(i => M[i])));
 export const NPC = { 101: { name: 'リス軍曹', kind: 'biped', h: 1.5 }, 102: { name: 'トナー', kind: 'hop', h: 1.6 }, 103: { name: 'ニード', kind: 'biped', h: 1.35 }, 104: { name: 'ロウ', kind: 'biped', h: 1.7 }, 105: { name: 'ミラス', kind: 'biped', h: 1.75 } };
 export const BOSS = { 201: ['モリケズリ号', 't', 'multi', 5], 202: ['オオナマズ', 'w', 'swim', 4.4], 203: ['ヤマタノオロチョイ', 'w', 'snake', 6.4], 204: ['ダイダラボウ', 'e', 'heavy', 8.5], 205: ['ガシャドクロ', 'd', 'biped', 7.5], 206: ['オシロボット', 'e', 'biped', 8.2], 207: ['ゼンジドウ', 'f', 'multi', 5.6], 208: ['オウサマロイド', 't', 'biped', 7.6], 209: ['ダイシキョウ', 'd', 'hop', 6.6], 210: ['エンマダイオウイカ', 'f', 'multi', 7.6], 211: ['ケルベロスリー', 'b', 'quad', 5.4], 212: ['モンバンゼル', 't', 'biped', 8], 213: ['ヒダリネ', 'w', 'biped', 7.2], 214: ['ミギリア', 'f', 'biped', 7.2], 215: ['創造女神オリジナ', 'g', 'biped', 9], 216: ['オリジナ・千眼', 't', 'biped', 11], 217: ['オリジナ・あやつり主', 'd', 'biped', 12.5], 221: ['シミッタレ', 'b', 'multi', 7], 222: ['ナナシノゴンベエ', 'd', 'biped', 8], 223: ['ボクジュウロウ', 'w', 'swim', 8.5], 224: ['名前のない剣士', 'n', 'biped', 2.9], 225: ['マキモドシシ', 't', 'quad', 7], 226: ['スズリュウ', 'e', 'snake', 9], 227: ['筆頭将軍ヒットウ', 'f', 'biped', 8], 228: ['百折りの女神オリガミ', 'g', 'biped', 14], 229: ['蔵番ゾウショイン', 'e', 'heavy', 8.5], 230: ['文房将ブンボウグン', 'b', 'multi', 12], 231: ['書き手カタリベ', 'd', 'biped', 16], 232: ['カタリベ・書直', 't', 'biped', 16], 233: ['大終・オシマイ', 'n', 'biped', 20], 220: ['テンシ兵', 't', 'fly', 1.6] };
