@@ -24,8 +24,21 @@ export function save() { S.d.at = Date.now(); bad = !(opt.cheat ? wr(CKEY, box) 
 export function addMon(id, o = {}) { const d = S.d, u = { u: d.uid++, id, lv: 1, exp: 0, star: 0, eq: {}, ...o }; if (!u.story && !u.rare && !u.iv) { const r = () => Math.round(90 + Math.random() * 20) / 100; u.iv = { hp: r(), atk: r(), def: r(), spd: r() }; } u.sk = roleOf(u) === 'H' ? 'cure' : 'own'; d.box.push(u); d.seen[id] = 2; if (d.team.length < 5) d.team.push(u.u); return u; }
 export const mon = i => S.d.box.find(u => u.u === i); export const team = (k = 'team') => S.d[k].map(mon).filter(Boolean);
 export function addExp(u, e) { let up = 0; if (u.lv >= MAXLV) return 0; u.exp += Math.round(e); while (u.lv < MAXLV && u.exp >= expNext(u.lv)) { u.exp -= expNext(u.lv); u.lv++; up++; } if (u.lv >= MAXLV) u.exp = 0; return up; }
-export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return 'RQ2.' + btoa(s); }
-export function importCode(t) { try { t = t.replace(/\s/g, ''); if (!t.startsWith('RQ2.')) return false; const o = fix(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)), c => c.charCodeAt(0))))); if (!o) return false; real = o; real.at = Date.now(); wr(KEY, real); return true; } catch { return false; } }
+// ---- 引きつぎコード ----
+// どの版も「RQ2.」+ base64 の同じ形。チート垢の物だけ頭を「RQ2C.」にして、ふだんのセーブに入らないようにする
+export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(window.CHEAT ? S.d : real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return (window.CHEAT ? 'RQ2C.' : 'RQ2.') + btoa(s); }
+// コードを読むだけで、まだ保存しない。前後によけいな文や改行があってもよい。返す物: { d } か { err: 'none' | 'cut' | 'cheat' | 'empty' }
+export function readCode(t) {
+  const m = String(t || '').replace(/[\s\u200b-\u200d\u2060\ufeff]/g, '').match(/RQ2(C?)\.([\w+/-]*)/); if (!m) return { err: 'none' }; if (m[1] && !window.CHEAT) return { err: 'cheat' };
+  try { const d = fix(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))); return !d ? { err: 'cut' } : d.box.length ? { d } : { err: 'empty' }; } catch { return { err: 'cut' }; }
+}
+// 読んだデータに入れかえる。端末に保存できなかったときは false
+export function useCode(d) {
+  if (window.CHEAT) { box = d; box.at = Date.now(); return wr(CKEY, box); }
+  real = d; real.at = Math.max(Date.now(), (net?.last || 0) + 1); cloud.found = null;
+  // ログイン中はそのアカウントのデータにする。ログイン前なら持ち主なしにして、次のログインでどちらを使うか聞く(前の人のデータとしてよけられないように)
+  if (net) wr(NKEY, net.uid); else try { localStorage.removeItem(NKEY); } catch { } bad = !wr(KEY, real); push(); if (net) netPush(1); return !bad;
+}
 // クラウド控え(claude.ai で開いたとき、本人だけが読める場所)
 let doc = null, busy = false, again = false; export const cloud = { state: 'なし', found: null, on: null, saved: 0, fail: false, mark: null };
 // オンライン専用ページの保存先(Googleアカウント)。別の端末で進んだときは、どちらで続けるかを聞く
