@@ -1,5 +1,6 @@
 // モンスター68体。番号|名前|属性|職|つくり|高さ|弱攻撃3段(型)|強攻撃 名前/型/攻撃の形/威力/物か魔|敵のときの技3つ|回避|レア度|図鑑の説明
 import { MON3, EVO3, FUSE3 } from './mon100.js';
+import { PRAW } from './paldata.js';
 const RAW = `
 1|シラヌイ|f|A|quad|1.35|clawR clawL flick|不知火ばらい/tailwhip/arc r3.4 a300/2.5/m|foxfire tailfan hisaki|spin|2|しっぽの先に不知火を宿したキツネ。人間に山を焼かれ、ひとりで立ち上がった。
 2|ガマゼン|w|T|heavy|1.7|punchR belly press|ガマ油プレス/slam/nova r3/2.4/p|tongue bellyquake oilpool|splash|1|座禅を組みすぎて石のように重くなった大ガマ。怒ると油をまく。
@@ -35,10 +36,11 @@ const RAW = `
 53|オバケダラケ|d|S|hop|1.2|wobble press shake|おばけ行列/summon/homing n3 s6 d4/.8/m|ghostparade lonelycry sinkhand|sink|1|小さなおばけが集まって大きくなった。中でよくけんかしている。
 61|ヨミガエル|b|H|hop|1.2|press lunge punchR|黄泉がえり/spout/nova r3/2.1/m|soulcroak bloodpool tongue|sink|2|黄泉から帰ってきたカエル。ただいま、と言って帰っていく。
 66|ドラキュラッコ|b|H|swim|1.2|finslap bite finslap|貝割りブラッド/hammer/arc r2.8 a100/2.2/p|shellcrush bloodsuck wavelet|swimby|2|十字架より、わかめが切れる方がこわい吸血ラッコ。`;
-export const M = {}; for (const l of (RAW.trim() + '\n' + MON3.trim()).trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
+export const M = {}; for (const l of (RAW.trim() + '\n' + MON3.trim() + '\n' + PRAW.trim()).trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
 // 401〜430 は11章からのざこ敵。体験版には出ない
 export const isFoe = i => i > 400 && i < 431, FOES = [];
-export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i));
+export const PALS = PRAW.trim().split('\n').map(l => parseInt(l)); // 物語限定の仲間
+export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i) && !PALS.includes(i));
 // 進化: もと→さき、必要なレベル、インク
 export const EVO = {"3": [41, 14, 5], "8": [21, 12, 4], "25": [24, 18, 6]};
 // 合成: 2体→1体

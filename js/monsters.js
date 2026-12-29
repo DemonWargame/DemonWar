@@ -1,6 +1,7 @@
 // モンスター68体。番号|名前|属性|職|つくり|高さ|弱攻撃3段(型)|強攻撃 名前/型/攻撃の形/威力/物か魔|敵のときの技3つ|回避|レア度|図鑑の説明
 import { MON2 } from './n/mon.js';
 import { MON3, EVO3, FUSE3 } from './mon100.js';
+import { PRAW } from './paldata.js';
 const RAW = `
 1|シラヌイ|f|A|quad|1.35|clawR clawL flick|不知火ばらい/tailwhip/arc r3.4 a300/2.5/m|foxfire tailfan hisaki|spin|2|しっぽの先に不知火を宿したキツネ。人間に山を焼かれ、ひとりで立ち上がった。
 2|ガマゼン|w|T|heavy|1.7|punchR belly press|ガマ油プレス/slam/nova r3/2.4/p|tongue bellyquake oilpool|splash|1|座禅を組みすぎて石のように重くなった大ガマ。怒ると油をまく。
@@ -70,10 +71,11 @@ const RAW = `
 66|ドラキュラッコ|b|H|swim|1.2|finslap bite finslap|貝割りブラッド/hammer/arc r2.8 a100/2.2/p|shellcrush bloodsuck wavelet|swimby|2|十字架より、わかめが切れる方がこわい吸血ラッコ。
 67|サイクロサイ|e|A|heavy|2.0|gore headbutt stomp|一つ目突進/charge/dash l8 w2.2/3/p|cyclorush stompline eyebeam|slide|3|一つ目の巨大サイ。前しか見えないので、前にしか進まない。
 68|オニワライ|b|T|biped|2.0|punchR punchL hammer|鬼わらい金棒/laugh/nova r3.6/2.5/p|kanabo laughwave redcross|sway|3|来年の話をされると笑いが止まらない赤鬼。`;
-export const M = {}; for (const l of (RAW + '\n' + MON2.trim() + '\n' + MON3.trim()).trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
+export const M = {}; for (const l of (RAW + '\n' + MON2.trim() + '\n' + MON3.trim() + '\n' + PRAW.trim()).trim().split('\n')) { const [id, name, el, role, kind, h, wk, st, at, dg, rar, d] = l.split('|'), [sn, mv, pat, pow, pm] = st.split('/'); M[+id] = { id: +id, name, el, role, kind, h: +h, wk: wk.split(' '), st: { n: sn, mv, pat, pow: +pow, pm, el: pm === 'm' ? el : 'n' }, at: at.split(' '), dg, rar: +rar, d }; }
 // 401〜430 は11章からのざこ敵。仲間にはならない
 export const isFoe = i => i > 400 && i < 431, FOES = Object.keys(M).map(Number).filter(isFoe);
-export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i));
+export const PALS = PRAW.trim().split('\n').map(l => parseInt(l)); // 物語限定の仲間
+export const IDS = Object.keys(M).map(Number).filter(i => !isFoe(i) && !PALS.includes(i));
 // 進化: もと→さき、必要なレベル、インク
 export const EVO = { 1: [59, 30, 12], 44: [45, 28, 10], 28: [57, 28, 10], 24: [58, 28, 10], 3: [41, 14, 5], 8: [21, 12, 4], 25: [24, 18, 6] };
 // 合成: 2体→1体

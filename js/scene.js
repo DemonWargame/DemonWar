@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Film, cl, lp, ss, eo, ei, rr } from './film.js';
 const S = Math.sin, K = Math.cos, PI = Math.PI, F1 = '#ff5a1e', F2 = '#ffd070', DELA = '"Dela Gothic One",sans-serif', RED = '#ff3a2a';
 // ---- 道具 ----
-const put = (f, id, x, z, yaw = 0, o = {}) => { const u = f.B.add(id, 1, f.o.x, f.o.z, { grp: -99, ...o }); f.set(u, x, z, yaw); u.bx = x; u.bz = z; u.fs = 0; f.B.sceneU.push(u); return u; };
+const put = (f, id, x, z, yaw = 0, o = {}) => { const u = f.B.add(id, o.side ?? 1, f.o.x, f.o.z, { grp: -99, ...o }); f.set(u, x, z, yaw); u.bx = x; u.bz = z; u.fs = 0; f.B.sceneU.push(u); return u; };
 const gone = f => { for (const u of f.B.sceneU.splice(0)) f.B.remove(u); };
 const fire = (f, x, y, z, s = 1, n = 1) => f.p(x + rr(-.3, .3) * s, y, z + rr(-.3, .3) * s, { n, c: F1, c2: F2, ce: [1, 13], up: 2.4 * s, s: 1.1 * s, s2: .2, l: .7, r: 0 });
 const smoke = (f, x, y, z, s = 2, al = .5, c = '#3a2a24') => f.p(x, y, z, { n: 1, c, ce: 2, up: .9, s, s2: s * 2, l: 2.6, al, a: 0 });
@@ -76,8 +76,9 @@ export const SCENE = {
   ]
 };
 // 場面を始める。いる敵を隠し、終わったら味方も敵も元の場所へもどす
-export function playScene(B, name, done) {
-  const mk = SCENE[name]; if (!mk || B.auto || B.net || B.hk.opt.skip) { done?.(); return null; }
+export { put, gone, talk, KI, big };
+export function playScene(B, name, done, mk = SCENE[name]) {
+  if (!mk || B.auto || B.net || B.hk.opt.skip) { done?.(); return null; }
   const L = B.lead, R = [...B.L.rooms].filter(r => r.k !== 'side').sort((a, b) => Math.hypot(a.x - L.x, a.z - L.z) - Math.hypot(b.x - L.x, b.z - L.z))[0] || L, keep = B.units.map(u => [u, u.x, u.z, u.yaw, u.hid, u.fs, u.ft]), D = [...B.scene.children], m0 = B.mark, lk = B.lock; B.sceneU = []; B.quiet(); B.shots.length = 0;
   for (const u of B.units) if (!B.allies.includes(u)) { u.hid = 1; if (u.obj) u.m.root.visible = false; }
   const end = () => { gone({ B }); for (const [u, x, z, yaw, hid, fs, ft] of keep) { if (u.gone) continue; u.x = x; u.z = z; u.yaw = yaw; u.hid = hid; u.fs = fs; u.ft = ft; u.fy = null; u.y = B.L.h(x, z); u.m.root.visible = !hid; if (!u.obj && u.hp > 0) u.an.stop(); } B.mark = m0?.gone || m0?.hp <= 0 ? null : m0; B.lock = lk && !!B.mark; if (B.lead) B.yaw = B.lead.yaw + PI; B.camSnap = 1; B.hk.bgm?.(B.hk.track?.()); done?.(); };

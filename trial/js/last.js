@@ -1,5 +1,6 @@
 // たおれた時の一言と、体が巻物になって空へ飛んでいく見た目。勝ち負けの計算には何も関わらない
 import * as T from 'three';
+import { PLAST } from './paldata.js';
 const L = `1あとは頼んだ……/ちぇっ、やられちゃった/しっぽの火が消えた……すぐもどる
 2む……座り直してくる/油が切れた。無念
 3負けちゃった！ 負けちゃった！ 負けちゃった〜/やられたよ〜（よ〜）（よ〜）
@@ -68,7 +69,7 @@ const L = `1あとは頼んだ……/ちぇっ、やられちゃった/しっぽ
 66わかめが……切れた……/貝がら、割れちゃった
 67前しか……見てなかった……/止まり方を、習っておけばよかった
 68わっはっは！ 負けた！ わっはっは！/来年の話は……やめて……はは`;
-const W = {}; for (const l of L.split('\n')) { const m = l.match(/^(\d+)(.*)$/); W[m[1]] = m[2].split('/'); }
+const W = {}; for (const l of (L + PLAST).split('\n')) { const m = l.match(/^(\d+)(.*)$/); W[m[1]] = m[2].split('/'); }
 const ANY = ['やられちゃった……', 'あとは頼んだ！', '負けちゃった〜', 'すこし休んでくるね', 'ごめん、先にいってる'], prev = {};
 export const lastWord = id => { const a = W[id] || ANY, i = ((prev[id] ?? (Math.random() * a.length | 0)) + 1) % a.length; prev[id] = i; return a[i]; };
 let G = null; const kit = () => { if (G) return G; const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f3e2b4'; x.fillRect(0, 0, 128, 256); x.fillStyle = '#b8402c'; x.fillRect(0, 0, 8, 256); x.fillRect(120, 0, 8, 256); x.strokeStyle = '#2a1a14'; x.lineCap = 'round'; for (let i = 0; i < 7; i++) { x.lineWidth = 5 + (i % 3) * 2; const y = 26 + i * 33; x.beginPath(); x.moveTo(40, y); x.quadraticCurveTo(64, y - 14 + i % 2 * 24, 90, y + 4); x.moveTo(60, y - 8); x.lineTo(58 + i % 3 * 6, y + 16); x.stroke(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const M = (o) => new T.MeshStandardMaterial({ roughness: .8, ...o }); return G = { sheet: new T.PlaneGeometry(1, 1).translate(0, -.5, 0), roll: new T.CylinderGeometry(.15, .15, 1, 18).rotateZ(Math.PI / 2), rod: new T.CylinderGeometry(.055, .055, 1.3, 10).rotateZ(Math.PI / 2), knob: new T.SphereGeometry(.09, 10, 8), band: new T.CylinderGeometry(.162, .162, .14, 18).rotateZ(Math.PI / 2), paper: M({ map: t, side: T.DoubleSide, emissive: '#6a5a30', emissiveIntensity: .5 }), plain: M({ color: '#ecd9a6', emissive: '#6a5a30', emissiveIntensity: .5 }), wood: M({ color: '#6a3a1c' }), red: M({ color: '#c23a24', emissive: '#40100a' }) }; };

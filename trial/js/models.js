@@ -8,8 +8,10 @@ import { isGod, buildGod } from './godform.js';
 import { godDepth } from './godkit.js';
 import { richMat } from './rich.js';
 import { buildFolk, isFolk } from './folk.js';
-import { PK } from './mon100.js';
+import { PK as PK0 } from './mon100.js';
+import { PALS } from './monsters.js';
 
+const PK = { ...PK0 }; for (const i of PALS) PK['m' + i] = 'kpal'; // 物語限定の仲間は1つのファイルにまとめてある
 const loader = new GLTFLoader();
 loader.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'img-tex' }; });
 // 何体かをまとめたファイルは、続けて読むときに同じ通信を使い回す

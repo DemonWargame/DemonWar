@@ -1,9 +1,9 @@
 // 数値のきまり: 属性、職、成長、技、装備、道具
-import { M, EVO, FUSE, NPC, BOSS, IDS, FOES, isFoe } from './monsters.js';
+import { M, EVO, FUSE, NPC, BOSS, IDS, PALS, FOES, isFoe } from './monsters.js';
 import { ATK, parse } from './attacks.js';
 import { TRAIT, TIER, TC, pow, luckOf, COST, CAP } from './traits.js';
 export { TRAIT, TIER, TC, pow, luckOf, COST, CAP };
-export { M, EVO, FUSE, NPC, BOSS, IDS, FOES, isFoe, ATK };
+export { M, EVO, FUSE, NPC, BOSS, IDS, PALS, FOES, isFoe, ATK };
 export const EL = { f: { n: '火', c: '#ff6a2a' }, w: { n: '水', c: '#2f9dff' }, e: { n: '地', c: '#c08a3a' }, t: { n: '雷', c: '#f2c81e' }, d: { n: '闇', c: '#8a4dff' }, b: { n: '血', c: '#e01e46' }, n: { n: '無', c: '#b8b0a4' }, g: { n: '光', c: '#ffd76a' }, h: { n: '癒', c: '#5ae07a' } };
 const WIN = { w: 'f', t: 'w', e: 't', f: 'e' };
 export const rate = (a, d) => (WIN[a] === d ? 1.2 : WIN[d] === a ? .8 : (a === 'd' && d === 'b' || a === 'b' && d === 'd') ? 1.2 : 1);

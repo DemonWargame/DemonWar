@@ -2,6 +2,7 @@
 import { TR2 } from './n/mon.js';
 import { TR3, TRAIT3 } from './mon100.js';
 import { M } from './monsters.js';
+import { PTR } from './paldata.js';
 // 特性: 名前、印(絵)、説明、効果
 export const TRAIT = {
   steady: { n: '鋼の心', i: 'shield', d: '弱体の効果をまったく受けない', nobad: 1 },
@@ -115,7 +116,7 @@ const T = `1|C|100 104 94 106|ember
 67|B|108 112 104 84|heavy
 68|A|110 106 104 86|cornered`;
 export const TIER = ['E', 'D', 'C', 'B', 'A', 'S'], TPOW = [.9, .945, .99, 1.04, 1.09, 1.14], TC = ['#8a8f98', '#5a9a6a', '#4a8fc8', '#a06ad0', '#e0882a', '#e8c33a'];
-for (const l of (T + '\n' + TR2.trim() + '\n' + TR3.trim()).split('\n')) { const [i, t, s, k] = l.split('|'), m = M[+i]; if (m) { m.tier = TIER.indexOf(t); m.sh = s.split(' ').map(v => v / 100); m.tr = k; } }
+for (const l of (T + '\n' + TR2.trim() + '\n' + TR3.trim() + '\n' + PTR.trim()).split('\n')) { const [i, t, s, k] = l.split('|'), m = M[+i]; if (m) { m.tier = TIER.indexOf(t); m.sh = s.split(' ').map(v => v / 100); m.tr = k; } }
 export const pow = id => TPOW[M[id]?.tier ?? 2];
 // 強いモンスターほど「儀」が少しだけ見つかりにくい(いちばん弱い 105%、いちばん強い 95%)
 export const luckOf = id => 1.05 - .02 * (M[id]?.tier ?? 2);
