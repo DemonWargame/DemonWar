@@ -78,8 +78,8 @@ function openSer(d, cin) {
 export function series(q) {
   if (!room || room.k !== 'party' || mates().length < 2) return false; if (!room.host) { A.deny(); return true; } const d = { t: 's', p: 0, b: q.bossf ? 1 : 0, i: q.bossf ? 217 : q.i, lv: q.lv, h: q.hard || 0 }; sr = null; openSer(d); return true;
 }
-// 1つの戦いが終わった。勝ったら次へ、負けたら同じ戦いを、もう一度さそう。三つとも勝ったら、ためた報酬を返す
-export function serDone(win, L) { const s = sr; if (!s) return { L, used: [] }; s.t = performance.now(); if (ses?.H) s.in = [me.uid, ...ses.H.B.pl.map(p => p.uid)]; if (!win) { s.go = 1; return { L, used: [] }; } s.loot = serSum(s.loot, L); if (s.p < 2) { s.p++; s.go = 1; return { L, used: [] }; } sr = null; return { L: s.loot, used: s.used.flat() }; }
+// 1つの戦いが終わった。勝ったら次へ、負けたら、一戦目からやり直す。三つとも勝ったら、ためた報酬を返す
+export function serDone(win, L) { const s = sr; if (!s) return { L, used: [] }; s.t = performance.now(); if (ses?.H) s.in = [me.uid, ...ses.H.B.pl.map(p => p.uid)]; if (!win) { s.p = 0; s.used = []; s.T = []; s.loot = null; s.go = 1; return { L, used: [] }; } s.loot = serSum(s.loot, L); if (s.p < 2) { s.p++; s.go = 1; return { L, used: [] }; } sr = null; return { L: s.loot, used: s.used.flat() }; }
 // ---- 待機所。戦いと戦いの間、隠れ家に戻らずに集まる所 ----
 let camp = null, qs = 0;
 export function campOpen() { camp?.dispose(); camp = new Camp(A.env, sr?.p ?? 0); qs = 0; paintCamp(); }
