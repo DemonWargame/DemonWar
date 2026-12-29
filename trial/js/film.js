@@ -63,6 +63,7 @@ export class Film {
     if (s.bars !== 0) this.bars(typeof s.bars === 'number' ? s.bars : 58); s.ov?.(this, this.t, cl(this.t / s.d)); if (this.T < .35) this.black(1 - this.T / .35); if (this.t >= s.d) this.next();
   }
 }
+export const hasFilm = (B, b) => !!(CLIPS[b.id] || B.raid && GOD[b.id] || REEL[b.id]);
 // ボスのムービーを始める。台本がなければすぐ次へ
 export function playBoss(B, b, done) { if (CLIPS[b.id]) { B.hk.cine?.(1); B.quiet(); return B.film = new Clip(document.getElementById('app'), b.id, () => { B.film = null; B.camSnap = 1; B.hk.cine?.(0); done?.(); }); } const S = (B.raid && GOD[b.id]) || REEL[b.id]; if (!S) { done?.(); return null; } B.hk.bgm?.(null); return B.film = new Film(B, b, [...(B.q.ser === 0 ? [TITLE()] : []), ...S(b)], done, null, 'b' + b.id); }
 

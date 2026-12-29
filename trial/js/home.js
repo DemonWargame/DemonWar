@@ -19,7 +19,7 @@ const HW = 10.6, SX = 12.1, RUN = .42, RISE = .3, SZ = .75;
 export const ST = [{ 1: 1 }, { 1: -1, [-1]: 1 }, { [-1]: -1 }];
 const X0 = f => ST[f][-1] ? -13.5 : -HW - .3, X1 = f => ST[f][1] ? 13.5 : HW + .3;
 // 階段の上での足もとの高さ
-const stY = (f, x, z) => { const k = ST[f][x > 0 ? 1 : -1]; return k && Math.abs(x) > 10.9 && z < SZ ? k * (SZ - z) / RUN * RISE : 0; };
+export const stY = (f, x, z) => { const k = ST[f][x > 0 ? 1 : -1]; return k && Math.abs(x) > 10.9 && z < SZ ? k * (SZ - z) / RUN * RISE : 0; };
 export class Home {
   constructor(g) { this.g = g; this.scene = new T.Scene(); this.floor = 0; this.fl = [new T.Group(), new T.Group(), new T.Group()]; this.np = {}; this.team = []; this.inp = { x: 0, y: 0 }; this.hits = []; this.x = 1.5; this.z = 2; this.cx = 0; this.t = 0; }
   async build() {

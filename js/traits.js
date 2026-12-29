@@ -120,4 +120,4 @@ for (const l of (T + '\n' + TR2.trim() + '\n' + TR3.trim() + '\n' + PTR.trim()).
 export const pow = id => TPOW[M[id]?.tier ?? 2];
 // 強いモンスターほど「儀」が少しだけ見つかりにくい(いちばん弱い 105%、いちばん強い 95%)
 export const luckOf = id => 1.05 - .02 * (M[id]?.tier ?? 2);
-export const COST = [1, 2, 3, 4, 5, 6], CAP = 17; // 対戦の編成コスト
+export const COST = [1, 2, 3, 4, 5, 6], CAP = 21; // 対戦の編成コスト

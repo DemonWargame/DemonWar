@@ -1,19 +1,23 @@
-// 対戦: 4対4、ダブルバトル、テラスファイト。勝ち負け、CPUの考え方、人間の勧誘
+// 対戦: 5対5、ダブルバトル、テラスファイト。勝ち負け、CPUの考え方、人間の勧誘
 import { M, IDS, HUM, ATK, EST, ROLE, COST, CAP, GEAR, rate, elOf, skills } from './data.js';
 const PI = Math.PI, hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], cl = (x, a, b) => x < a ? a : x > b ? b : x, nrm = a => { while (a > PI) a -= PI * 2; while (a < -PI) a += PI * 2; return a; };
 export const PVLV = 50;
 export const VS = {
-  solo: { n: '4対4', d: '自分の4体で、相手の4体と戦う。1体を操作し、残りは自動。', time: 180, map: ['castle', 'forest', 'snow', 'desert', 'grave', 'port'], arena: 17 },
-  double: { n: 'ダブルバトル', d: '2人で組んで、それぞれ2体ずつ出す。合わせて4対4。', time: 180, map: ['island', 'bamboo', 'palace', 'city'], arena: 18 },
-  teras: { n: 'テラスファイト', d: '4人対4人。1人1体を操作し、街の人間をたおして仲間にする。時間切れのときに人間が多い組の勝ち。', time: 180, map: ['village', 'castle', 'port'], arena: 25 }
+  solo: { n: '5対5', d: '自分の5体で、相手の5体と戦う。1体を操作し、残りは自動。', time: 180, map: ['castle', 'forest', 'snow', 'desert', 'grave', 'port'], arena: 17 },
+  double: { n: 'ダブルバトル', d: '2人で組んで、3体と2体を出し合う。合わせて5対5。', time: 180, map: ['island', 'bamboo', 'palace', 'city'], arena: 18 },
+  teras: { n: 'テラスファイト', d: '5人対5人。1人1体を操作し、街の人間をたおして仲間にする。時間切れのときに人間が多い組の勝ち。', time: 180, map: ['village', 'castle', 'port'], arena: 25 }
 };
 const HP = { solo: ['h1', 'h2', 'h3', 'h5'], };
 export const cost = L => L.reduce((a, u) => a + COST[M[u.id].tier], 0);
 // 対戦に出すときの形。Lvはそろえ、装備と★の効果は半分
 export const vsUnit = (u, own = 0) => ({ u: u.u, id: u.id, lv: PVLV, star: u.star || 0, eq: { ...u.eq }, sk: u.sk, iv: u.iv, rare: u.rare, story: u.story, cur: u.cur, pure: u.pure, half: 1, own });
+// 対戦の隊: 選んである子から順に入れ、足りない分をひかえからおぎなう。最後までコストに収まるように選ぶ
+export function vsFill(pref, box, n = 5) {
+  const out = [], c1 = u => COST[M[u.id].tier]; let c = 0; for (const u of [...pref, ...box]) { if (out.length >= n || out.includes(u)) continue; const rest = box.filter(v => v !== u && !out.includes(v)).map(c1).sort((a, b) => a - b).slice(0, n - out.length - 1).reduce((a, b) => a + b, 0); if (c + c1(u) + rest <= CAP) { out.push(u); c += c1(u); } } return out;
+}
 // CPUの隊。強さ k は 0〜1
 export function cpuTeam(n, k, cap = CAP) {
-  const out = [], roles = n > 2 ? ['A', 'T', pick(['H', 'S']), pick(['A', 'S', 'T'])] : ['A', pick(['T', 'H', 'S'])]; let left = cap * n / 4;
+  const out = [], roles = n > 2 ? ['A', 'T', pick(['H', 'S']), pick(['A', 'S', 'T']), pick(['A', 'T', 'H', 'S'])] : ['A', pick(['T', 'H', 'S'])]; let left = cap * n / 5;
   for (let i = 0; i < n; i++) { const rest = n - i - 1, max = Math.min(6, left - rest), want = 1 + k * 4.2 + rnd(-1.4, 1.4); const C = IDS.filter(j => M[j].role === roles[i] && !out.some(o => o.id === j) && COST[M[j].tier] <= max), P = C.length ? C : IDS.filter(j => !out.some(o => o.id === j)); P.sort((a, b) => Math.abs(COST[M[a].tier] - want) - Math.abs(COST[M[b].tier] - want)); const id = pick(P.slice(0, n > 1 ? 5 : 9)); left -= COST[M[id].tier]; const u = { id, lv: PVLV, star: Math.round(k * 3 * Math.random()), eq: {}, half: 1, own: 9, wit: cl(.3 + k * .6 + rnd(-.1, .1), .25, .95) }; if (Math.random() < k) for (const s of ['w', 'a']) u.eq[s] = pick(Object.keys(GEAR).filter(g => GEAR[g].k === s && GEAR[g].ch <= 2 + k * 8)); u.sk = pick(skills(u).filter(s => s.lv <= PVLV)).k; out.push(u); } return out;
 }
 export const CPUN = ['ねぎみそ', 'たろすけ', 'ゆきだるま', 'カラアゲ', 'もなか', 'ポン太', 'しろくま', 'まっちゃ', 'こてつ', 'ミント', 'あずき', 'ハチロー', 'わさび', 'とうふ', 'リンゴあめ', 'くろまめ', 'ノリ巻き', 'さぶれ'];
@@ -57,7 +61,7 @@ export class Versus {
     const th = B.threat(u); if (th) { u.think ??= Math.random(); if (B.npcDodge(u, th)) return; if (u.think < w && th.left > .12) { const [a, b] = B.flee(u, th); B.move(u, a, b, u.spd, dt); return; } } else u.think = null;
     const F = B.foes(u).filter(v => !v.obj && !v.ghost); if (!F.length) { B.move(u, 0, 0, 0, dt); return; } let t = u.tg; if (!t || t.hp <= 0 || t.gone || t.side === u.side || (u.tt -= dt) < 0) { u.tt = rnd(2, 4); const lead = B.plOf(u) ? null : u.side === (B.side || 0) && u.own === B.i ? B.mark : null; if (lead && lead.hp > 0 && F.includes(lead) && Math.random() < .75) t = lead; else { let b = 1e9; for (const v of F) { let s = hyp(v.x - u.x, v.z - u.z) + v.hp / v.max * 5 * w + rnd(0, 4) - (rate(u.el, v.el) - 1) * 5 * w - ((v.tr?.aggro || 1) - 1) * 4 + (v.role === 'T' ? 2 * w : 0); if (this.k === 'teras') s += v.rec ? -7 : 3; if (s < b) { b = s; t = v; } } } u.tg = t; }
     const d = hyp(t.x - u.x, t.z - u.z) - t.r, sup = a => /heal|buff|shield|clean|revive/.test(a.pat.k); u.cd.ai = (u.cd.ai ?? rnd(.5, 3)) - dt; if (u.cd.ai <= 0) { const P = B.pals(u), low = P.some(p => p.hp < p.max * .65), use = a => /heal|clean/.test(a.pat.k) ? low : a.pat.k === 'revive' ? this.team(u.side).some(p => p.hp <= 0) : a.pat.k === 'buff' ? d < 12 : a.pat.k === 'shield' ? d < 9 : d < B.reach(a.pat) + .3; if (u.yo >= 100 && d < 6 && Math.random() < .3 + w * .5) { B.yoGo(u, t); u.cd.ai = 1.6; return; } for (const [k, a] of [['e', u.es], ...(u.sg.own ? [] : [['s', u.sg]])]) if (u.cd[k] <= 0 && a.pat.k !== 'dodge' && use(a)) { if (Math.random() < .35 + w * .5) { B.cast2(u, a, t); u.cd[k] = a.cd * (this.main(u) ? 1 : 1.3); u.cd.ai = rnd(.6, 1.6); return; } } u.cd.ai = .3; }
-    const rng = u.role === 'S' || u.role === 'H', want = rng ? 5.2 : 1.15; if (d > want + .4) { const a = Math.atan2(u.x - t.x, u.z - t.z) + (u.ord - 1.5) * .3; B.goTo(u, t.x + Math.sin(a) * (t.r + want), t.z + Math.cos(a) * (t.r + want), u.spd, dt, .3); return; } if (rng && d < 2.8) { B.move(u, u.x - t.x, u.z - t.z, u.spd * .8, dt); if (u.cd.a > 0) return; }
+    const rng = u.role === 'S' || u.role === 'H', want = rng ? 5.2 : 1.15; if (d > want + .4) { const a = Math.atan2(u.x - t.x, u.z - t.z) + (u.ord - 2) * .3; B.goTo(u, t.x + Math.sin(a) * (t.r + want), t.z + Math.cos(a) * (t.r + want), u.spd, dt, .3); return; } if (rng && d < 2.8) { B.move(u, u.x - t.x, u.z - t.z, u.spd * .8, dt); if (u.cd.a > 0) return; }
     if (u.cd.a <= 0) { if (u.sg.own && u.cd.s <= 0 && Math.random() < .25 + w * .4 && d < B.reach(u.sg.pat)) { B.start(u, u.sg, t, { wind: .38 }); u.cd.s = u.sg.cd * 1.2; u.cd.a = .7; } else { B.weak(u, t); u.cd.a = u.combo === 3 ? rnd(.9, 1.7) - w * .6 : .4; } } else { u.str ||= Math.random() < .5 ? 1 : -1; if (Math.random() < dt * .5) u.str *= -1; const a = Math.atan2(u.x - t.x, u.z - t.z) + u.str * .7; B.move(u, t.x + Math.sin(a) * (want + t.r) - u.x, t.z + Math.cos(a) * (want + t.r) - u.z, u.spd * .4, dt, 0); u.yaw += nrm(Math.atan2(t.x - u.x, t.z - u.z) - u.yaw) * Math.min(1, dt * 9); }
   }
   aiHum(u, dt) {

@@ -77,8 +77,8 @@ export const SCENE = {
 };
 // 場面を始める。いる敵を隠し、終わったら味方も敵も元の場所へもどす
 export { put, gone, talk, KI, big };
-export function playScene(B, name, done, mk = SCENE[name]) {
-  if (!mk || B.auto || B.net || B.hk.opt.skip) { done?.(); return null; }
+export function playScene(B, name, done, mk = SCENE[name], force) {
+  if (!mk || B.auto || B.net && !force || B.hk.opt.skip) { done?.(); return null; }
   const L = B.lead, R = [...B.L.rooms].filter(r => r.k !== 'side').sort((a, b) => Math.hypot(a.x - L.x, a.z - L.z) - Math.hypot(b.x - L.x, b.z - L.z))[0] || L, keep = B.units.map(u => [u, u.x, u.z, u.yaw, u.hid, u.fs, u.ft]), D = [...B.scene.children], m0 = B.mark, lk = B.lock; B.sceneU = []; B.quiet(); B.shots.length = 0;
   for (const u of B.units) if (!B.allies.includes(u)) { u.hid = 1; if (u.obj) u.m.root.visible = false; }
   let guest = null; const end = () => { gone({ B }); if (guest) B.remove(guest); for (const [u, x, z, yaw, hid, fs, ft] of keep) { if (u.gone) continue; u.x = x; u.z = z; u.yaw = yaw; u.hid = hid; u.fs = fs; u.ft = ft; u.fy = null; u.y = B.L.h(x, z); u.m.root.visible = !hid; if (!u.obj && u.hp > 0) u.an.stop(); } B.mark = m0?.gone || m0?.hp <= 0 ? null : m0; B.lock = lk && !!B.mark; if (B.lead) B.yaw = B.lead.yaw + PI; B.camSnap = 1; B.hk.bgm?.(B.hk.track?.()); done?.(); };

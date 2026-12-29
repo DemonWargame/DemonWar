@@ -21,7 +21,7 @@ export const ST = [{ 1: 1 }, { 1: -1, [-1]: 1 }, { [-1]: -1 }];
 let big = false; const BX = -17.8;
 const X0 = f => f === 0 && big ? BX : ST[f][-1] ? -13.5 : -HW - .3, X1 = f => ST[f][1] ? 13.5 : HW + .3;
 // 階段の上での足もとの高さ
-const stY = (f, x, z) => { const k = ST[f][x > 0 ? 1 : -1]; return k && Math.abs(x) > 10.9 && z < SZ ? k * (SZ - z) / RUN * RISE : 0; };
+export const stY = (f, x, z) => { const k = ST[f][x > 0 ? 1 : -1]; return k && Math.abs(x) > 10.9 && z < SZ ? k * (SZ - z) / RUN * RISE : 0; };
 // 妖芯ガシャの機械: 赤い胴、二本の角、玉の入ったガラスの頭
 function gachaMesh() {
   const root = new T.Group(), M0 = (c, r = .4, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o }), red = M0('#b8261e', .35), dk = M0('#2a1626', .5), go = M0('#f0b840', .28, .9), add = (g, m, x, y, z, p = root) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
