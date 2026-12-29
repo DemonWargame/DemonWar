@@ -16,5 +16,5 @@ export const SR = { on: 0, parts: null, used: [], loot: null, lv: 0 };
 export function serStart(base, lv, hard) { SR.parts = serParts(base, lv, hard); SR.used = []; SR.loot = null; SR.on = 1; SR.base = base; return SR.parts[0]; }
 export function serEnd() { SR.on = 0; SR.parts = null; SR.used = []; SR.loot = null; }
 export const serBan = () => new Set(SR.used.flat());
-export function serAdd(L) { if (!SR.loot) { SR.loot = L; return; } const o = SR.loot; o.exp += L.exp; o.gold += L.gold; o.n += L.n; for (const k of ['item', 'mat', 'kills']) for (const i in L[k]) o[k][i] = (o[k][i] || 0) + L[k][i]; for (const g of L.gi) if (!o.gi.includes(g)) o.gi.push(g); }
+export function serAdd(L) { if (!SR.loot) { SR.loot = L; return; } const o = SR.loot; o.exp += L.exp; o.gold += L.gold; o.n += L.n; o.ch = (o.ch || 0) + (L.ch || 0); for (const k of ['item', 'mat', 'kills']) for (const i in L[k]) o[k][i] = (o[k][i] || 0) + L[k][i]; for (const g of L.gi) if (!o.gi.includes(g)) o.gi.push(g); }
 export const thralls = () => SR.used.map(l => l.map(u => S.d.box.find(m => m.u === u)).filter(Boolean));

@@ -1,4 +1,4 @@
-// 隠れ家の5人: 101 リス軍曹、102 トナー、103 ニード、104 ロウ、105 ミラス
+// 隠れ家の6人: 101 リス軍曹、102 トナー、103 ニード、104 ロウ、105 ミラス、106 デイタチ
 import * as T from 'three';
 import { trimSheet, clothTex, hairTex, folkMat, weave, leatherTex, woodTex, FKit, seed } from './folkkit.js';
 import { miras } from './folk_miras.js';
@@ -6,7 +6,8 @@ import { risu } from './folk_risu.js';
 import { toner } from './folk_toner.js';
 import { need } from './folk_need.js';
 import { rou } from './folk_rou.js';
-const F = { 101: risu, 102: toner, 103: need, 104: rou, 105: miras };
+import { deitachi } from './folk_deitachi.js';
+const F = { 101: risu, 102: toner, 103: need, 104: rou, 105: miras, 106: deitachi };
 export const isFolk = id => !!F[id];
 let base; const common = () => base ||= { cloth: clothTex(), hair: hairTex(), weave: weave(), leather: leatherTex(), wood: woodTex() };
 // 服や看板の文字を絵に焼くので、先に字体を待つ(届かないときは3秒であきらめる)

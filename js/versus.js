@@ -10,7 +10,7 @@ export const VS = {
 const HP = { solo: ['h1', 'h2', 'h3', 'h5'], };
 export const cost = L => L.reduce((a, u) => a + COST[M[u.id].tier], 0);
 // 対戦に出すときの形。Lvはそろえ、装備と★の効果は半分
-export const vsUnit = (u, own = 0) => ({ u: u.u, id: u.id, lv: PVLV, star: u.star || 0, eq: { ...u.eq }, sk: u.sk, iv: u.iv, rare: u.rare, story: u.story, cur: u.cur, pure: u.pure, half: 1, own });
+export const vsUnit = (u, own = 0) => ({ u: u.u, id: u.id, lv: PVLV, star: u.star || 0, eq: { ...u.eq }, sk: u.sk, iv: u.iv, rare: u.rare, story: u.story, cur: u.cur, pure: u.pure, yi: u.yi, half: 1, own });
 // CPUの隊。強さ k は 0〜1
 export function cpuTeam(n, k, cap = CAP) {
   const out = [], roles = n > 2 ? ['A', 'T', pick(['H', 'S']), pick(['A', 'S', 'T'])] : ['A', pick(['T', 'H', 'S'])]; let left = cap * n / 4;

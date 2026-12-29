@@ -120,7 +120,7 @@ textarea,input{font:500 16px "Zen Kaku Gothic New";background:#120d0b;color:var(
 .lp{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:3px 0;padding:16px 6px 2px;border-radius:10px;background:rgba(0,0,0,.28)}.lp span{position:relative;display:grid;justify-items:center;width:30%;text-align:center}.lp .th{width:54px;height:54px}.lp small{font-size:11px;line-height:1.25;min-height:26px}.lp em{align-self:center}.lp em svg{width:18px;transform:rotate(90deg)}.lp .ok small{color:#8ff0a8}.lp .ng small{color:#ff9a80}.lp .mk{position:absolute;top:-15px;width:22px;height:15px}
 
 /* ---- 物語の演出 ---- */
-#bark{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:max-content;max-width:min(46%,520px);display:flex;flex-direction:column;gap:5px;pointer-events:none}#bark div{display:flex;align-items:center;gap:9px;padding:4px 18px 5px 5px;background:linear-gradient(90deg,rgba(20,13,12,.88) 70%,rgba(20,13,12,.5));border-left:3px solid var(--go);border-radius:4px 14px 14px 4px;font:700 15px/1.35 "Zen Kaku Gothic New";text-shadow:0 1px 3px #000;animation:bk .28s}#bark .th{width:40px;height:40px;flex:none}#bark .fcm{width:52px;height:52px;background-image:url(tx/say/face.webp);background-size:300% 500%;border-radius:8px}#bark small{display:block;font-size:11px;color:var(--go);line-height:1.2}@keyframes bk{0%{transform:translateX(-26px);opacity:0}}#hud.q0 #tut.on~#bark,#hud:has(#tut.on) #bark{top:auto;bottom:96px}
+#bark{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:max-content;max-width:min(46%,520px);display:flex;flex-direction:column;gap:5px;pointer-events:none}#bark div{display:flex;align-items:center;gap:9px;padding:4px 18px 5px 5px;background:linear-gradient(90deg,rgba(20,13,12,.88) 70%,rgba(20,13,12,.5));border-left:3px solid var(--go);border-radius:4px 14px 14px 4px;font:700 15px/1.35 "Zen Kaku Gothic New";text-shadow:0 1px 3px #000;animation:bk .28s}#bark .th{width:40px;height:40px;flex:none}#bark .fcm{width:52px;height:52px;background-image:url(tx/say/face.webp);background-size:300% 600%;border-radius:8px}#bark small{display:block;font-size:11px;color:var(--go);line-height:1.2}@keyframes bk{0%{transform:translateX(-26px);opacity:0}}#hud.q0 #tut.on~#bark,#hud:has(#tut.on) #bark{top:auto;bottom:96px}
 #ep{position:absolute;left:0;right:0;top:41%;padding:14px 0 16px;text-align:center;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(10,6,8,.8) 28%,rgba(10,6,8,.8) 72%,transparent)}#ep.on{animation:ep 3.6s}#ep small{display:block;font:700 13px/1.4 "Zen Kaku Gothic New";letter-spacing:.3em;color:var(--go)}#ep b{display:block;font:400 30px/1.35 "Dela Gothic One";text-shadow:0 2px 10px #000}@keyframes ep{0%{opacity:0;letter-spacing:.3em}14%,76%{opacity:1;letter-spacing:.04em}100%{opacity:0}}
 .bl{display:inline-flex;gap:5px;margin:5px 0 2px}.bl u{width:11px;height:12px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.16)}.bl u.on{background:#ffcf30;box-shadow:0 0 8px #ff8a30}
 .nx{margin-top:8px;padding:8px 14px 9px;border-left:3px solid #ff5a3a;background:linear-gradient(90deg,rgba(120,20,16,.6),rgba(20,10,12,.35));border-radius:3px 10px 10px 3px;animation:pi .5s .5s backwards}.nx small{display:block;font-size:12px;color:var(--go)}.nx b{display:block;font:700 17px/1.4 "Shippori Mincho B1",serif;color:#fff}
@@ -164,3 +164,39 @@ textarea,input{font:500 16px "Zen Kaku Gothic New";background:#120d0b;color:var(
 #pl-cmd button{display:inline-flex;align-items:center;justify-content:center}
 .clip{position:absolute;inset:0;z-index:8;background:#000}.clip video{width:100%;height:100%;object-fit:contain}
 .cho{position:absolute;inset:0;z-index:7;background:rgba(5,3,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}.cho p{font:800 24px "Shippori Mincho B1",serif;color:#f6ead0;margin:0 0 8px}.cho button{min-width:300px;min-height:54px;font:800 24px "Shippori Mincho B1",serif;letter-spacing:.3em}.cho .brk{animation:brk .5s forwards}@keyframes brk{20%{transform:translate(-8px,3px) rotate(-2deg)}40%{transform:translate(9px,-4px) rotate(3deg)}100%{transform:translateY(120px) rotate(14deg);opacity:0}}
+
+/* 1階: ガシャ、朝の宝箱、ミッション */
+.rw{display:inline-flex;align-items:center;gap:5px;flex:none;padding:2px 10px 2px 5px;border-radius:9px;background:rgba(0,0,0,.35)}
+.rw b{font:400 15px "Dela Gothic One";color:var(--go)}
+.rw .th{width:34px;height:34px}
+.f1h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px}
+.f1h p{margin:0}
+.f1n{margin:0 0 6px;padding:6px 12px;border-radius:9px;background:rgba(233,180,76,.2)}
+.f1m small i{display:inline-block;vertical-align:middle;width:55%;max-width:240px;height:8px;margin-right:8px;border-radius:4px;background:#120d0b;overflow:hidden}
+.f1m small u{display:block;height:100%;background:var(--go);border-radius:4px}
+.f1m.ok{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.f1m.got{opacity:.55}
+.f1m strong{flex:none;width:44px;height:44px;display:grid;place-items:center;border:3px solid #e0452f;border-radius:50%;color:#ff6a50;font:400 18px "Dela Gothic One";transform:rotate(-12deg)}
+.f1m em{flex:none;width:44px;font-style:normal;font-size:12px;color:var(--go)}
+.f1l{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.f1l>div{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:9px;background:rgba(0,0,0,.28);min-width:0}
+.f1l span{flex:1;min-width:0;font-size:13px;line-height:1.25}
+.f1l b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f1l small{font-size:11px;opacity:.85}
+.f1l em{font-style:normal;font-size:12px;color:var(--go)}
+.f1l .th{width:36px;height:36px}
+.f1l .hot{background:rgba(233,180,76,.2);box-shadow:inset 0 0 0 1px var(--go)}
+.f1c{text-align:center}
+.f1c h3{justify-content:center}
+.f1r{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:10px 0}
+.f1r>div{display:grid;justify-items:center;min-width:88px;font-size:14px;line-height:1.3}
+.f1r .th{width:76px;height:76px}
+.f1r.sm{gap:4px;display:grid;grid-template-columns:repeat(5,1fr)}
+.f1r.sm>div{min-width:0;font-size:11px;text-align:center;align-content:start}
+.f1r.sm .th,.f1r.sm .ic{width:44px;height:44px}
+.f1r .hot b{color:var(--go)}
+.f1r.pop>div{animation:f1p .42s cubic-bezier(.2,1.5,.5,1) both;animation-delay:calc(var(--i)*70ms + .15s)}
+@keyframes f1p{from{opacity:0;transform:scale(.2) translateY(24px)}}
+@media (prefers-reduced-motion:reduce){.f1r.pop>div{animation:none}}
+.li .rw{flex:0 0 auto;min-width:92px}
+.li.f1m>span:not(.rw){flex:1 1 0;min-width:0}
