@@ -25,12 +25,12 @@ export function addMon(id, o = {}) { const d = S.d, u = { u: d.uid++, id, lv: 1,
 export const mon = i => S.d.box.find(u => u.u === i); export const team = (k = 'team') => S.d[k].map(mon).filter(Boolean);
 export function addExp(u, e) { let up = 0; if (u.lv >= MAXLV) return 0; u.exp += Math.round(e); while (u.lv < MAXLV && u.exp >= expNext(u.lv)) { u.exp -= expNext(u.lv); u.lv++; up++; } if (u.lv >= MAXLV) u.exp = 0; return up; }
 // ---- 引きつぎコード ----
-// どの版も「RQ2.」+ base64 の同じ形。チート垢の物だけ頭を「RQ2C.」にして、ふだんのセーブに入らないようにする
+// どの版も「RQ2.」+ base64 の同じ形。チート垢の物だけ頭を「RQ2C.」にして、読みこむ前の確認でそう分かるようにする
 export function exportCode() { const b = new TextEncoder().encode(JSON.stringify(window.CHEAT ? S.d : real || fresh())); let s = ''; for (const c of b) s += String.fromCharCode(c); return (window.CHEAT ? 'RQ2C.' : 'RQ2.') + btoa(s); }
-// コードを読むだけで、まだ保存しない。前後によけいな文や改行があってもよい。返す物: { d } か { err: 'none' | 'cut' | 'cheat' | 'empty' }
+// コードを読むだけで、まだ保存しない。前後によけいな文や改行があってもよい。返す物: { d, cheat } か { err: 'none' | 'cut' | 'empty' }
 export function readCode(t) {
-  const m = String(t || '').replace(/[\s\u200b-\u200d\u2060\ufeff]/g, '').match(/RQ2(C?)\.([\w+/-]*)/); if (!m) return { err: 'none' }; if (m[1] && !window.CHEAT) return { err: 'cheat' };
-  try { const d = fix(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))); return !d ? { err: 'cut' } : d.box.length ? { d } : { err: 'empty' }; } catch { return { err: 'cut' }; }
+  const m = String(t || '').replace(/[\s\u200b-\u200d\u2060\ufeff]/g, '').match(/RQ2(C?)\.([\w+/-]*)/); if (!m) return { err: 'none' };
+  try { const d = fix(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))); return !d ? { err: 'cut' } : d.box.length ? { d, cheat: !!m[1] } : { err: 'empty' }; } catch { return { err: 'cut' }; }
 }
 // 読んだデータに入れかえる。端末に保存できなかったときは false
 export function useCode(d) {
