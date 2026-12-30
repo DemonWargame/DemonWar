@@ -17,7 +17,7 @@ const P = {
   76: ['暗やみの道しるべ', '頭にちょうちんをともした<br>まんまるの魚', 'swim', 'ぷくぅ。あかり、消すの、わすれてた。', '暗い方へ歩いていく子を、たくさん、見たんだ。', 'おいらも、おかしくなったみんなを、助けたいんだ！', 'いい灯りだ。おれの火と、ならべよう。'],
 };
 // ---- いつ、だれが出るか ----
-export const palWant = q => q.i === 1 && S.d.prog === 1 && !q.job && !q.replay && !S.d.flags.pal; // 1-1を初めてクリアする時だけ
+export const palWant = q => q.i === 1 && S.d.prog >= 1 && !q.job && !S.d.flags.pal; // 1-1をクリアした時。まだ選んでいないデータ(体験版からの引き継ぎなど)は、2回目からの1-1でも起きる
 export const palIds = () => PAL3;
 // ---- 草むら ----
 const NB = 24, blade = (V, C, I, x, z, h, w, a, lean, c0, c1) => { const n = V.length / 3, N = 5, q = [0, 0, 0]; for (let i = 0; i <= N; i++) { const t = i / N, k = w * (1 - t * t) * (.55 + .9 * t * (1 - t) + .45 * (1 - t)), b = lean * t * t * h, y = h * (t - .18 * lean * t * t); for (const s of [-1, 1]) { V.push(x + sn(a) * b + cs(a) * k * s, y, z + cs(a) * b - sn(a) * k * s); const m = Math.pow(t, .8) * (s > 0 ? 1 : .84); for (let j = 0; j < 3; j++) q[j] = lp(c0[j], c1[j], m); C.push(...q); } if (i < N) { const o = n + i * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } };
