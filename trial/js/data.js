@@ -11,6 +11,8 @@ export const weakTo = d => ({ f: 'w', w: 't', t: 'e', e: 'f', d: 'b', b: 'd' })[
 export const ROLE = { A: { n: 'アタッカー', s: '攻', c: '#e8492e', hp: 100, atk: 14, def: 8, spd: 6, d: '攻撃と足が速い。攻撃の技が多い。' }, T: { n: 'タンク', s: '守', c: '#3f78c8', hp: 165, atk: 10, def: 14, spd: 4.9, d: '守りがかたく、敵の注意を引きつける。' }, S: { n: 'サポーター', s: '援', c: '#d8a51e', hp: 112, atk: 10.5, def: 9, spd: 5.5, d: '味方を強くする。回復も少しできる。' }, H: { n: 'ヒーラー', s: '癒', c: '#3fae5a', hp: 104, atk: 9.5, def: 9, spd: 5.4, d: '味方の回復がとても得意。' }, N: { n: 'ノロワレ', s: '呪', c: '#7a3fc8', hp: 82, atk: 12, def: 6, spd: 5.7, d: '敵を弱らせるのが得意。体力と守りは低い。' } };
 export const MAXLV = 100;
 export const grow = lv => 1 + .12 * (lv - 1);
+// 手に入る経験値の倍率(クエスト、探索、力だんごの全部)
+export const EXPK = .5;
 export const expNext = lv => Math.round(82 * Math.pow(lv, 1.52) + 70);
 export const roleOf = u => u.cur ? 'N' : M[u.id].role;
 // 効果: 名前、続く秒、色
