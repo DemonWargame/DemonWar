@@ -15,6 +15,8 @@ export const grow = lv => 1 + .12 * (lv - 1);
 // 10章(Lv56)から先の敵の強さ。Lv100に向けて、体力と攻撃の倍率が上がっていく(Lv100をこえると、レベルの差が効くので倍率は少しずつ下げる)。b: ボスの体力  m: ほかの敵の体力  a: 攻撃
 const B_HP = 1.3, M_HP = .8, E_AT = 1.2;
 export const tough = lv => { const t = Math.max(0, Math.min((lv - 55) / 45, 1 - (lv - 100) / 100)); return { b: 1 + B_HP * t, m: 1 + M_HP * t, a: 1 + E_AT * t }; };
+// 手に入る経験値の倍率(クエスト、探索、力だんごの全部)
+export const EXPK = .75;
 export const expNext = lv => Math.round(82 * Math.pow(lv, 1.52) + 70);
 export const roleOf = u => u.cur ? 'N' : M[u.id].role;
 // 効果: 名前、続く秒、色

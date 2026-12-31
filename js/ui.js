@@ -1,6 +1,6 @@
 // 家の人たちの画面: 出動、編成、召喚、図鑑、装備、店、受付
 import * as T from 'three';
-import { M, HUM, BOSS, EVO, FUSE, NPC, EL, ROLE, GEAR, ITEM, MAT, ATK, IDS, PALS, FOES, isFoe, MAXLV, stats, roleOf, skills, strong, elem, expNext, nameOf, elOf, weakTo, TRAIT, luckOf, COST, CAP, SK } from './data.js';
+import { M, HUM, BOSS, EVO, FUSE, NPC, EL, ROLE, GEAR, ITEM, MAT, ATK, IDS, PALS, FOES, isFoe, MAXLV, stats, roleOf, skills, strong, elem, expNext, EXPK, nameOf, elOf, weakTo, TRAIT, luckOf, COST, CAP, SK } from './data.js';
 import { AB, MAT2, sellG } from './traits.js';
 import { yojutsu } from './yojutsu.js';
 import { S, opt, saveOpt, save, BOXMAX, boxFull, addMon, addExp, mon, team, exportCode, readCode, useCode, cloud, hasReal, resetReal } from './save.js';
@@ -122,7 +122,7 @@ function detail(u) {
 }
 const acts = (U, draw) => ({
   team: () => { const u = U(), t = S.d.team, i = t.indexOf(u.u); if (i >= 0) { if (t.length < 2) return toast('隊には1体は必要'); t.splice(i, 1); } else if (t.length < 5) t.push(u.u); else return toast('隊は5体まで。先にだれかを外す'); save(); A.team(); draw(); }, lead: () => { const t = S.d.team, u = U(); t.splice(t.indexOf(u.u), 1); t.unshift(u.u); save(); A.team(); draw(); },
-  eat: k => { const u = U(), I = S.d.item, w = +k || 1; if (u.lv >= MAXLV) return toast('もう十分に育っている'); if (I.dango < w) return; let n = 0, c = 0; while (c < w && u.lv < MAXLV) { I.dango--; c++; n += addExp(u, 60 + expNext(u.lv) * .12); } F1.ev('eat', c); sfx(n ? 'level' : 'heal'); const e = w > 1 ? `力だんごを${c}個食べた。` : ''; if (n) toast(`${e}${M[u.id].name}が Lv${u.lv} になった`); else if (e) toast(e); save(); const Y = $('.two>.pn:last-child')?.scrollTop || 0; draw(); const P = $('.two>.pn:last-child'); if (P) P.scrollTop = Y; },
+  eat: k => { const u = U(), I = S.d.item, w = +k || 1; if (u.lv >= MAXLV) return toast('もう十分に育っている'); if (I.dango < w) return; let n = 0, c = 0; while (c < w && u.lv < MAXLV) { I.dango--; c++; n += addExp(u, (60 + expNext(u.lv) * .12) * EXPK); } F1.ev('eat', c); sfx(n ? 'level' : 'heal'); const e = w > 1 ? `力だんごを${c}個食べた。` : ''; if (n) toast(`${e}${M[u.id].name}が Lv${u.lv} になった`); else if (e) toast(e); save(); const Y = $('.two>.pn:last-child')?.scrollTop || 0; draw(); const P = $('.two>.pn:last-child'); if (P) P.scrollTop = Y; },
   yink: () => { const u = U(); F1.yink(u.u, () => toner('mn', u.u)); },
   skl: () => { const u = U(), L = skills(u); open(M[u.id].name + 'の強攻撃', `<p>「強」のボタンで使う強攻撃を、覚えた中から1つ選ぶ。絵は、当たる場所を上から見たところ。</p><div class="skg">${L.map(s => `<button class="sr ${strong(u).k === s.k ? 'sel' : ''}" data-a="pick:${s.k}" ${s.lv > u.lv ? 'disabled' : ''}>${skIc(s, M[u.id].el, 'lg')}<span><b>${s.n}</b><em>${s.lv > u.lv ? 'Lv' + s.lv + 'で覚える' : '待ち ' + s.cd + '秒'}</em>${chips(s)}<small>${s.d}</small></span></button>`).join('')}</div>`); bind({ pick: k => { u.sk = k; save(); sfx('ok'); toner('mn', u.u); }, x: () => toner('mn', u.u) }); },
   eqp: () => equip(U(), () => toner('mn', U().u)), evo: () => { const u = U(), [to, , ink] = EVO[u.id]; draws({ id: to, title: M[u.id].name + 'に、インクを描き足す', old: u.id, need: { ink }, done: sc => { u.id = to; u.star = Math.min(5, u.star + (sc >= 92 ? 1 : 0)); u.sk = u.sk; S.d.seen[to] = 2; return { id: to, t: '進化した！' }; }, back: () => toner('mn', u.u) }); },
