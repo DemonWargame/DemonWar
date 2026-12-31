@@ -26,14 +26,26 @@ export const fieldQ = (f, lv) => ({ roam: 300, field: f.i, title: f.name, map: f
 export const BOSSES = []; for (const q of Q) for (const s of q.steps) if (s.t === 'boss' && BOSS[s.id] && !BOSSES.some(b => b.id === s.id) && !(q.series && s.id !== 217)) BOSSES.push({ id: s.id, ser: q.series ? 1 : 0, q: q.i, ch: q.ch, map: q.map, lv: q.lv, step: s, name: BOSS[s.id][0], holy: q.holy, hell: q.hell });
 export const bossQ = (b, lv, hard) => ({ bossf: b.id, hard, title: b.name, map: b.map, ch: Math.max(1, b.ch), lv, mobs: [], also: b.id === 217 ? [204, 206, 208] : [220, ...(Q[b.q].mobs || [])].filter(m => M[m] || HUM[m] || BOSS[m]), arena: 21, seed: 700 + b.id, i: -1, job: 1, holy: b.holy, hell: b.hell, steps: [{ t: 'boss', id: b.id, mul: Math.min(48, (b.step.mul || 46) + 6) * (hard === 2 ? 1.15 : 1), am: hard === 2 ? 1.2 : 1.05, text: b.name + 'に挑む' }], pre: [], post: [] });
 // ---- 探索中 ----
+const MID = 150; // 中ボスが出る間かく(秒)
 const G = { f: ['orb', '#ff7040', '火のたね'], w: ['crystal', '#40b0ff', '水の結晶'], e: ['rock', undefined, '力石'], t: ['crystal', '#ffe050', '雷の結晶'], d: ['crystal', '#9050ff', '闇の結晶'], b: ['crystal', '#ff4060', '血の結晶'], n: ['stump', undefined, '古い切り株'], iron: ['machine', undefined, '捨てられた機械'], light: ['orb', '#ffe890', '光のかけら'] };
 export function roam(B, S) {
   const q = B.q, L = B.L, R = L.rooms, big = B.w.boss; S.can = 0; const need = q.roam; B.way = null; for (const r of R) r.cool = r.k === 'start' ? 20 : 0;
   const gather = r => { const k = pick(q.mat), g = G[k], [x, z] = B.spotIn(r, 1.3, .85), u = B.obj(g[0], x, z, { hp: 5, name: g[2], noai: 1, c: g[1], gat: 1, s: g[0] === 'stump' || g[0] === 'machine' ? .8 : .9, onDie: () => { const n = 2 + (Math.random() * 2 | 0), T = B.loot.mat; T[k] = (T[k] || 0) + n; B.hk.toast?.(`${MAT[k]} ${n}つ`); B.hk.sfx('drop'); B.loot.exp += Math.round(6 + q.lv * 1.6); if (Math.random() < .12) { B.loot.item.ink = (B.loot.item.ink || 0) + 1; } S.got = (S.got || 0) + 1; B.later(rnd(50, 90), () => !B.over && gather(pick(R.filter(v => hyp(v.x - B.lead.x, v.z - B.lead.z) > 22).concat(r)))); } }); return u; };
   for (const r of R) { gather(r); if (r.k !== 'start' && Math.random() < .6) gather(r); } if (L.chests) L.chests.forEach(c => B.chest(c.r, [c.x, c.z])); else R.filter(r => r.k !== 'start').sort(() => Math.random() - .5).slice(0, 5).forEach(r => B.chest(r));
   const boss = () => { const id = pick(q.mobs.filter(m => M[m])) || q.mobs[0], u = B.add(id, 1, big.x, big.z, { elite: 1, nushi: 0, k: 1.5, mul: 13, am: 1.2, name: q.title + 'の主', grp: -1 }); u.main = 1; S.boss = u; const od = u.onDie; u.onDie = () => { od?.(u); B.hk.toast?.('この地の主をたおした！'); B.loot.gold += 200 + q.lv * 25; B.loot.item.scroll = (B.loot.item.scroll || 0) + 1; B.loot.item.dango = (B.loot.item.dango || 0) + 1; }; }; boss();
+  // 中ボス: 探索の時間で MID 秒ごとに1体。主人公たちから少しはなれた場所に出る。3体残っていたら、まだ戦っていない古い1体と入れかわる
+  let mids = [], mn = 0; const midIn = () => {
+    const P = [B, ...(B.pl || [])].map(p => p.lead).filter(Boolean), D = r => Math.min(...P.map(p => hyp(r.x - p.x, r.z - p.z))); mids = mids.filter(u => u.hp > 0 && !u.gone);
+    if (mids.length > 2) { const o = mids.find(u => !u.act); if (o) { mids = mids.filter(u => u !== o); B.remove(o); } }
+    const far = R.filter(r => r.k !== 'start' && r !== big && D(r) > 20), free = far.filter(r => mids.every(u => hyp(u.x - r.x, u.z - r.z) > r.r)), r = pick((free.length ? free : far.length ? far : R).sort((a, b) => D(a) - D(b)).slice(0, 3)), [x, z] = B.spotIn(r, 1.5, .5);
+    const L0 = q.mobs.filter(m => M[m]), L1 = L0.filter(m => m !== S.boss.id && mids.every(u => u.id !== m)), id = pick(L1.length ? L1 : L0.length ? L0 : q.mobs), n = B.team.length;
+    const u = B.add(id, 1, x, z, { elite: 1, mid: 1, k: 1.35, mul: 8 * (n < 2 ? .4 : n < 3 ? .6 : 1), am: n < 2 ? .9 : 1.12, name: '中ボス ' + nameOf(id), grp: -2 - mn }); mids.push(u);
+    u.onDie = () => { B.hk.toast?.(`${u.name}をたおした！`); B.loot.gold += 100 + q.lv * 12; B.loot.item.ink = (B.loot.item.ink || 0) + 1; B.loot.item.dango = (B.loot.item.dango || 0) + 1; };
+    B.fx.shock(x, z, 5, u.el, { d: .8 }); B.hk.sfx('nushi'); return `${r.name ? r.name + 'に、' : ''}${u.name}があらわれた！`;
+  };
   let tk = 0; S.tick = dt => {
     const t = B.t - S.t0; if ((tk -= dt) < 0) { tk = .8; for (const r of R) { const Z = B.zn(r); if (Z.bag.length || B.mobsOf(Z).length) { r.cool = 75; continue; } /* 全部たおした場所には、しばらくしてから次の群れが来る */ if ((r.cool -= .8) <= 0 && !B.isIn(Z)) B.group(r, 3 + (Math.random() * 2 | 0)); } }
-    const s = Math.max(0, Math.ceil(need - t)); if (s !== S.ls) { S.ls = s; B.hk.goal?.({ t: 'roam', text: q.title, right: s ? `帰れるまで ${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` : 'いつでも帰れる', now: 1, n: 1 }); if (!s && !S.can) { S.can = 1; B.hk.tip?.('いつでも家に帰れるようになった。続けてもいい', 5); B.hk.sfx('step'); } }
+    let w = ''; if (t >= (mn + 1) * MID) { mn++; w = midIn(); B.hk.tip?.(w + ' 地図の赤い星が目じるし', 5); }
+    const s = Math.max(0, Math.ceil(need - t)); if (s !== S.ls) { S.ls = s; B.hk.goal?.({ t: 'roam', text: q.title, right: s ? `帰れるまで ${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` : 'いつでも帰れる', now: 1, n: 1 }); if (!s && !S.can) { S.can = 1; B.hk.tip?.(w + (w && ' ') + 'いつでも家に帰れるようになった。続けてもいい', 5); B.hk.sfx('step'); } }
   };
 }

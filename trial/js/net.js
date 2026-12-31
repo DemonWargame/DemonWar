@@ -13,7 +13,7 @@ import { S, opt, saveOpt } from './save.js';
 import { vote } from './party.js';
 const hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a, b) => x < a ? a : x > b ? b : x, SK = Object.keys(ST), PI = Math.PI;
 const R = v => typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(R) : v && typeof v === 'object' ? (Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).filter(e => typeof e[1] !== 'function' && e[1] !== undefined).map(([k, x]) => [k, R(x)])) : null) : v;
-const OPT = ['el', 'name', 'k', 'h', 'role', 'boss', 'nushi', 'elite', 'own', 'ord', 'lab', 'rec', 'lv', 'data', 'npc', 'yaw', 'act', 'prio', 'puppet', 'mul', 'raid', 'fly', 'stay', 'thrall'], CC = [MAG, GLD, PNK, WHT], xyz = v => [R(v.x), R(v.y), R(v.z)], OBJ = ['hp', 'name', 's', 'c', 'y', 'prio', 'noai', 'life', 'r'];
+const OPT = ['el', 'name', 'k', 'h', 'role', 'boss', 'nushi', 'elite', 'mid', 'own', 'ord', 'lab', 'rec', 'lv', 'data', 'npc', 'yaw', 'act', 'prio', 'puppet', 'mul', 'raid', 'fly', 'stay', 'thrall'], CC = [MAG, GLD, PNK, WHT], xyz = v => [R(v.x), R(v.y), R(v.z)], OBJ = ['hp', 'name', 's', 'c', 'y', 'prio', 'noai', 'life', 'r'];
 const FX = ['p', 'burst', 'spike', 'rock', 'bolt', 'slash', 'shock', 'num', 'word'], HK = ['tip', 'bar', 'quiz', 'alert', 'ink', 'flash', 'clear', 'count', 'toast', 'yo', 'onigiri', 'bark'], MINE = new Set(['hit', 'big', 'hurt', 'perfect', 'tap']);
 const only = (o, L) => { const q = {}; for (const k of L) if (o[k] !== undefined && typeof o[k] !== 'function') q[k] = o[k]; return q; };
 export const RATE = .085;
