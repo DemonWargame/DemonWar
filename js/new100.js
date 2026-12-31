@@ -1,6 +1,6 @@
 // 新しい仲間100体(501〜600)の特性の効果。名前と説明は mon100.js。
 // battle.js の終わりで hook(Battle) を呼ぶと、戦いの計算に入る。xn は図鑑の番号(1〜100)
-import { ST, BAD, ROLE, M, TRAIT, pow } from './data.js';
+import { ST, BAD, ROLE, M, TRAIT, pow, traitOf } from './data.js';
 import { S } from './save.js';
 import { Versus } from './versus.js';
 import { Model } from './models.js';
@@ -14,13 +14,13 @@ const xnear = (B, v, n, r, other = true) => { for (const u of B.n1 || []) if (u.
 const say = (B, u, t, c = '#ffe08a') => B.fx.word(u.x, u.y + u.h + .8, u.z, t, c, .85);
 const full = u => u.hp / u.max;
 const aggro = (B, u) => {
-  let a = TRAIT[M[u.id]?.tr]?.aggro || 1; const n = u.xn;
+  let a = u.ag0 || TRAIT[M[u.id]?.tr]?.aggro || 1; const n = u.xn;
   if (n === 19 && full(u) < .5) a *= .3; if (n === 25 && !B.plOf(u)) a *= .4; if (n === 100 && (u.ft || 0) < 10) a = -2; if (n === 86 && B._f && pow(B._f.id) < pow(u.id) && !B._f.boss) a = -3;
   if (full(u) < .5 && xs(B, u.side, 42)) a = Math.min(a, -1); return a;
 };
 const bind = (B, u) => {
-  const t = TRAIT[M[u.id]?.tr] || {}, P = { aggro: { get: () => aggro(B, u) } }, n = u.xn;
-  if (n === 1) P.heal = { get: () => 1 + .2 * Math.min(4, B.units.filter(p => p.side === u.side && p.data && p.hp <= 0).length) }; if (n === 33) P.heal = { get: () => 1 + Math.min(.3, (u.ft || 0) / 90 * .3) }; if (n === 79) P.heal = { get: () => u.moon === 0 ? 1.3 : 1 };
+  const t = u.data ? traitOf(u.data) : TRAIT[M[u.id]?.tr] || {}, gh = t.heal || 1; u.ag0 = t.aggro; const P = { aggro: { get: () => aggro(B, u) } }, n = u.xn;
+  if (n === 1) P.heal = { get: () => gh + .2 * Math.min(4, B.units.filter(p => p.side === u.side && p.data && p.hp <= 0).length) }; if (n === 33) P.heal = { get: () => gh + Math.min(.3, (u.ft || 0) / 90 * .3) }; if (n === 79) P.heal = { get: () => gh * (u.moon === 0 ? 1.3 : 1) };
   if (n === 39) P.nokb = { value: 1 }; return Object.create(t, P);
 };
 // 自分や近くの味方の、守りと速さ
