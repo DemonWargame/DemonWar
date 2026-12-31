@@ -1,6 +1,6 @@
 // 家の人たちの画面: 出動、編成、召喚、図鑑、装備、店、受付
 import * as T from 'three';
-import { M, HUM, BOSS, EVO, FUSE, NPC, EL, ROLE, GEAR, ITEM, MAT, ATK, IDS, PALS, FOES, isFoe, MAXLV, stats, roleOf, skills, strong, elem, expNext, nameOf, elOf, weakTo, TRAIT, luckOf, COST, CAP, SK } from './data.js';
+import { M, HUM, BOSS, EVO, FUSE, NPC, EL, ROLE, GEAR, ITEM, MAT, ATK, IDS, PALS, FOES, isFoe, MAXLV, stats, roleOf, skills, strong, elem, expNext, EXPK, nameOf, elOf, weakTo, TRAIT, luckOf, COST, CAP, SK } from './data.js';
 import { yojutsu } from './yojutsu.js';
 import { S, opt, saveOpt, save, BOXMAX, boxFull, addMon, addExp, mon, team, exportCode, importCode, cloud, hasReal, resetReal, HOLD, room, putItem } from './save.js';
 import { Q, CH, jobs, TRUTH, TONER, ROU, NEED, chStart } from './story.js';
@@ -119,7 +119,7 @@ function detail(u) {
 }
 const acts = (U, draw) => ({
   team: () => { const u = U(), t = S.d.team, i = t.indexOf(u.u); if (i >= 0) { if (t.length < 2) return toast('隊には1体は必要'); t.splice(i, 1); } else if (t.length < 5) t.push(u.u); else return toast('隊は5体まで。先にだれかを外す'); save(); A.team(); draw(); }, lead: () => { const t = S.d.team, u = U(); t.splice(t.indexOf(u.u), 1); t.unshift(u.u); save(); A.team(); draw(); },
-  eat: () => { const u = U(); if (u.lv >= MAXLV) return toast('もう十分に育っている'); S.d.item.dango--; const n = addExp(u, 60 + expNext(u.lv) * .12); sfx(n ? 'level' : 'heal'); if (n) toast(`${M[u.id].name}が Lv${u.lv} になった`); save(); draw(); },
+  eat: () => { const u = U(); if (u.lv >= MAXLV) return toast('もう十分に育っている'); S.d.item.dango--; const n = addExp(u, (60 + expNext(u.lv) * .12) * EXPK); sfx(n ? 'level' : 'heal'); if (n) toast(`${M[u.id].name}が Lv${u.lv} になった`); save(); draw(); },
   skl: () => { const u = U(), L = skills(u); open(M[u.id].name + 'の強攻撃', `<p>「強」のボタンで使う強攻撃を、覚えた中から1つ選ぶ。絵は、当たる場所を上から見たところ。</p><div class="skg">${L.map(s => `<button class="sr ${strong(u).k === s.k ? 'sel' : ''}" data-a="pick:${s.k}" ${s.lv > u.lv ? 'disabled' : ''}>${skIc(s, M[u.id].el, 'lg')}<span><b>${s.n}</b><em>${s.lv > u.lv ? 'Lv' + s.lv + 'で覚える' : '待ち ' + s.cd + '秒'}</em>${chips(s)}<small>${s.d}</small></span></button>`).join('')}</div>`); bind({ pick: k => { u.sk = k; save(); sfx('ok'); toner('mn', u.u); }, x: () => toner('mn', u.u) }); },
   eqp: () => equip(U(), () => toner('mn', U().u)), evo: () => { const u = U(), [to, , ink] = EVO[u.id]; draws({ id: to, title: M[u.id].name + 'に、インクを描き足す', old: u.id, need: { ink }, done: sc => { u.id = to; u.star = Math.min(5, u.star + (sc >= 92 ? 1 : 0)); u.sk = u.sk; S.d.seen[to] = 2; return { id: to, t: '進化した！' }; }, back: () => toner('mn', u.u) }); },
   cure: () => { const u = U(); S.d.item.drug--; u.cur = 0; u.pure = 1; save(); sfx('rare'); toast(`${M[u.id].name}のノロワレが解けた。体が強くなった`); draw(); }
