@@ -20,11 +20,15 @@ const F = `ホタルビの森|野|forest|0|6,3,18,1,9|n,e|夜になると、し�
 クツワ地底坑|野|mine|7|27,67,11,34,h9|e,iron|ほりすぎて、反対側の空が見えたといううわさの坑道。
 ヒガンバナ川原|野|blood|9|35,66,27,61,50|b,f|赤い花と赤い水。静かで、少しさびしい川原。
 アサヤケ天苑|野|heaven|9|57,58,56,220|light,t|雲の上の庭園。ずっと朝なので、だれも二度寝できない。`;
-export const FIELDS = (F + '\n' + FIELD3.trim()).split('\n').map((l, i) => { const [name, kind, map, ch, mobs, mat, d] = l.split('|'); return { i, name, kind, map, ch: +ch, mobs: mobs.split(',').map(m => /^\d+$/.test(m) ? +m : m).filter(m => M[m] || HUM[m] || BOSS[m]), mat: mat.split(','), d }; }).filter(f => f.mobs.length > 1 && f.ch < CH.length);
+// 敵のレベル。上の表の順。隊のレベルには合わせない。Lv100をこえる所は、育てきった隊のための場所
+const FLV = [5, 12, 18, 24, 15, 30, 28, 22, 36, 33, 42, 38, 46, 50, 58, 54, /* ここから11章より後 */ 60, 66, 62, 72, 70, 76, 78, 68, 80, 86, 84, 92, 90, 88, 98, 94, 110, 120];
+export const FIELDS = (F + '\n' + FIELD3.trim()).split('\n').map((l, i) => { const [name, kind, map, ch, mobs, mat, d] = l.split('|'); return { i, lv: FLV[i] ?? 100, name, kind, map, ch: +ch, mobs: mobs.split(',').map(m => /^\d+$/.test(m) ? +m : m).filter(m => M[m] || HUM[m] || BOSS[m]), mat: mat.split(','), d }; }).filter(f => f.mobs.length > 1 && f.ch < CH.length);
 export const fieldQ = (f, lv) => ({ roam: 300, field: f.i, title: f.name, map: f.map, ch: Math.max(2, f.ch), lv, mobs: f.mobs, mat: f.mat, steps: [{ t: 'roam', text: f.name + 'を探索する', n: 1 }], pre: [], post: [], seed: 900 + f.i * 13, i: -1, job: 1, holy: f.map === 'heaven', out: [['リス軍曹', pick(['いい汗をかいたな。さあ、乗ってけ！', '荷物は足元に置くがいい。乗ってけ！', '夕飯に間に合うぞ。乗ってけ！'])]] });
 // 物語で出会ったボス
 export const BOSSES = []; for (const q of Q) for (const s of q.steps) if (s.t === 'boss' && BOSS[s.id] && !BOSSES.some(b => b.id === s.id) && !(q.series && s.id !== 217)) BOSSES.push({ id: s.id, ser: q.series ? 1 : 0, q: q.i, ch: q.ch, map: q.map, lv: q.lv, step: s, name: BOSS[s.id][0], holy: q.holy, hell: q.hell });
-export const bossQ = (b, lv, hard) => ({ bossf: b.id, hard, title: b.name, map: b.map, ch: Math.max(1, b.ch), lv, mobs: [], also: b.id === 217 ? [204, 206, 208] : [220, ...(Q[b.q].mobs || [])].filter(m => M[m] || HUM[m] || BOSS[m]), arena: 21, seed: 700 + b.id, i: -1, job: 1, holy: b.holy, hell: b.hell, steps: [{ t: 'boss', id: b.id, mul: Math.min(48, (b.step.mul || 46) + 6) * (hard === 2 ? 1.15 : 1), am: hard === 2 ? 1.2 : 1.05, text: b.name + 'に挑む' }], pre: [], post: [] });
+// 3つの強さ: 物語で最初に戦った時のレベル、その20上、その50上。強さの差はレベルだけでつける
+export const BLV = [0, 20, 50];
+export const bossQ = (b, lv, hard) => ({ bossf: b.id, hard, title: b.name, map: b.map, ch: Math.max(hard ? 4 : 1, b.ch), lv, mobs: [], also: b.id === 217 ? [204, 206, 208] : [220, ...(Q[b.q].mobs || [])].filter(m => M[m] || HUM[m] || BOSS[m]), arena: 21, seed: 700 + b.id, i: -1, job: 1, holy: b.holy, hell: b.hell, steps: [{ t: 'boss', id: b.id, mul: hard ? Math.max(46, b.step.mul || 46) : b.step.mul || 46, am: b.step.am, text: b.name + 'に挑む' }], pre: [], post: [] });
 // ---- 探索中 ----
 const MID = 150; // 中ボスが出る間かく(秒)
 const G = { f: ['orb', '#ff7040', '火のたね'], w: ['crystal', '#40b0ff', '水の結晶'], e: ['rock', undefined, '力石'], t: ['crystal', '#ffe050', '雷の結晶'], d: ['crystal', '#9050ff', '闇の結晶'], b: ['crystal', '#ff4060', '血の結晶'], n: ['stump', undefined, '古い切り株'], iron: ['machine', undefined, '捨てられた機械'], light: ['orb', '#ffe890', '光のかけら'] };

@@ -3,7 +3,7 @@ import { S } from './save.js';
 export const PARTY = [5, 5, 7];
 // base: 物語なら、そのクエスト(勝った時に話が進む)。ボスファイトなら {bossf:1, hard}
 export function serParts(base, lv, hard = 0) {
-  const st = !base.bossf, m = hard === 2 ? 1.15 : 1, am = hard === 2 ? 1.2 : 1, sd = { t: 'boss' }, c = { ch: 10, holy: 1, arena: 21, n: 1, mobs: [220], pre: [], post: [], i: -1, si: st ? base.i : -1, job: st ? undefined : 1, hard, puppet: 0 };
+  const st = !base.bossf, m = 1, am = 1, sd = { t: 'boss' }, c = { ch: 10, holy: 1, arena: 21, n: 1, mobs: [220], pre: [], post: [], i: -1, si: st ? base.i : -1, job: st ? undefined : 1, hard, puppet: 0 };
   const P = (ser, o, steps) => ({ ...c, ser, ...o, steps: steps.map(s => ({ ...sd, ...s, am: am * (s.am || 1), mul: s.mul * m })) });
   return [
     P(0, { title: '女神戦', map: 'corridor', lv: Math.max(1, lv - 2), team: 'left', seed: 914, pre: base.pre || [] }, [{ id: 214, mul: 46, text: '右の補佐L・ミギリアをたおせ' }]),
