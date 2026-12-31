@@ -1,7 +1,7 @@
 // 家の人たちの画面: 出動、編成、召喚、図鑑、装備、店、受付
 import * as T from 'three';
 import { M, HUM, BOSS, EVO, FUSE, NPC, EL, ROLE, GEAR, ITEM, MAT, ATK, IDS, PALS, FOES, isFoe, MAXLV, stats, roleOf, skills, strong, elem, expNext, nameOf, elOf, weakTo, TRAIT, luckOf, COST, CAP, SK } from './data.js';
-import { AB, MAT2, sellG } from './gear.js';
+import { AB, MAT2, sellG } from './traits.js';
 import { yojutsu } from './yojutsu.js';
 import { S, opt, saveOpt, save, BOXMAX, boxFull, addMon, addExp, mon, team, exportCode, readCode, useCode, cloud, hasReal, resetReal } from './save.js';
 import { Q, CH, jobs, TRUTH, TONER, ROU, NEED, chStart } from './story.js';

@@ -1,7 +1,7 @@
 // 絵のまとめ: 装備、素材、道具(tx/ic.webp)と、技の範囲がひと目で分かる図
 import { EL, ST, ROLE, TRAIT, TIER, TC, M } from './data.js';
-const SH1 = [['tx/ic', null, 1], ['tx/ic2', null, 1]]; export const icReady = Promise.all(SH1.map(o => fetch(o[0] + '.json').then(r => r.json()).then(j => { o[1] = j; o[2] = Math.ceil(j.length / 8); })));
-export const ic = (k, c = '') => { for (const [f, K, R] of SH1) { const i = K?.indexOf(k) ?? -1; if (i >= 0) return `<i class="ic ${c}" style="${f === 'tx/ic' ? '' : `background-image:url(${f}.webp);`}background-size:800% ${R * 100}%;background-position:${i % 8 / 7 * 100}% ${R > 1 ? (i / 8 | 0) / (R - 1) * 100 : 0}%"></i>`; } return ''; };
+let K = null, R = 1; export const icReady = fetch('tx/ic.json').then(r => r.json()).then(j => { K = j; R = Math.ceil(j.length / 8); });
+export const ic = (k, c = '') => { const i = K?.indexOf(k) ?? -1; return i < 0 ? '' : `<i class="ic ${c}" style="background-size:800% ${R * 100}%;background-position:${i % 8 / 7 * 100}% ${R > 1 ? (i / 8 | 0) / (R - 1) * 100 : 0}%"></i>`; };
 export const matIc = (k, c) => ic('m_' + k, c);
 // 小さな印(24の升目)
 const P = {

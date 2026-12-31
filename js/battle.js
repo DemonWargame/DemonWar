@@ -18,8 +18,7 @@ import { playScene } from './scene.js';
 import { Clip } from './n/clip.js';
 import { LAST } from './godreel.js';
 import { Cosmos } from './cosmos.js';
-import { hook } from './new100.js';
-import { gearHook } from './gearfx.js';
+import { hook, gearHook } from './new100.js';
 const PI = Math.PI, hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], cl = (x, a, b) => x < a ? a : x > b ? b : x; export const nrm = a => { while (a > PI) a -= PI * 2; while (a < -PI) a += PI * 2; return a; };
 // 地獄の相手には、強化と弱体が逆にはたらく
 // 仲間の技(強攻撃、属性、妖術)の範囲。突進の長さだけは変えない(行きすぎて止まれなくなるため)

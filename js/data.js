@@ -2,7 +2,7 @@
 import { M, EVO, FUSE, NPC, BOSS, IDS, PALS, FOES, isFoe } from './monsters.js';
 import { ATK, parse } from './attacks.js';
 import { TRAIT, TIER, TC, pow, luckOf, COST, CAP } from './traits.js';
-import { GEAR2, OLD, MAT2, blend } from './gear.js';
+import { GEAR2, OLD, MAT2, blend } from './traits.js';
 export { TRAIT, TIER, TC, pow, luckOf, COST, CAP };
 export { M, EVO, FUSE, NPC, BOSS, IDS, PALS, FOES, isFoe, ATK };
 export const EL = { f: { n: '火', c: '#ff6a2a' }, w: { n: '水', c: '#2f9dff' }, e: { n: '地', c: '#c08a3a' }, t: { n: '雷', c: '#f2c81e' }, d: { n: '闇', c: '#8a4dff' }, b: { n: '血', c: '#e01e46' }, n: { n: '無', c: '#b8b0a4' }, g: { n: '光', c: '#ffd76a' }, h: { n: '癒', c: '#5ae07a' } };
