@@ -26,7 +26,7 @@ const WIDE = 1.5, wide = a => { if (!a?.pat) return a; const p = { ...a.pat, z: 
 const FLIP = { atkup: 'atkdn', defup: 'defdn', spdup: 'slow', regen: 'bleed', atkdn: 'atkup', defdn: 'defup', slow: 'spdup', heavy: 'spdup', para: 'spdup', wet: 'defup', curse: 'atkup', burn: 'regen', bleed: 'regen' };
 // 全ボスの [体力, あたえるダメージ] の倍率。物語とボスファイトの1段階目、ボスファイトの+20、+50 の順。レベルの差は、これとは別にかかる
 // ボスが呼び出す手下(prio)、対戦、「挑戦」には、かけない
-export const BOSS_K = [[3.6, 3.2], [5, 4], [6.5, 4.3]];
+export const BOSS_K = [[1.8, 2.56], [2.5, 3.2], [3.25, 3.44]];
 const RED = '#ff3d1c', PUR = '#b45cff', V = new T.Vector3();
 let UID = 1;
 
