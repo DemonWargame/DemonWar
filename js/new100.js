@@ -214,7 +214,7 @@ export function gearHook(Battle) {
   W('start', function (g, u, a, tg, o) { const r = g(u, a, tg, o); if (r && u.gx?.cost && a.sg && a.pow > 0 && !this.guest) { const d = Math.min(u.hp - 1, Math.round(u.max * u.gx.cost)); if (d > 0) { u.hp -= d; this.fx.num(u.x, u.y + u.h + .2, u.z, d, '#ffa0c0', .65); } } return r; });
   W('kill', function (g, v, by) { const r = g(v, by), x = by?.gx; if (x && !v.obj && v.side !== by.side && !this.pvp) { if (x.grow) by.gk = (by.gk || 0) + 1; if (x.eat) this.heal(by, by.max * x.eat); } return r; });
   // ---- 素材 ----
-  const got = (B, k, n = 1, t) => { const T = B.loot.mat; T[k] = (T[k] || 0) + n; if (t) B.later(.9, () => { B.hk.toast?.(t); B.hk.sfx('rare'); }); };
+  const got = (B, k, n = 1, t) => { n = B.matN(n); if (!n) return; const T = B.loot.mat; T[k] = (T[k] || 0) + n; if (t) B.later(.9, () => { B.hk.toast?.(t); B.hk.sfx('rare'); }); };
   W('reward', function (g, v) {
     g(v); const q = this.q, L = this.loot;
     if (v.nushi || v.mid) got(this, 'horn'); if (v.main && q.roam) got(this, 'seal', q.lv >= 60 ? 2 : 1, '地の主のうろこを手に入れた！'); if (v.lv >= 60 && !v.boss && Math.random() < (v.nushi || v.elite ? .5 : .02)) got(this, 'star', 1, '星くずを拾った！');
