@@ -207,3 +207,4 @@ textarea,input{font:500 16px "Zen Kaku Gothic New";background:#120d0b;color:var(
 .mtl{display:grid;gap:4px}.mtl>div{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 5px;border-radius:9px;background:rgba(0,0,0,.35);font-size:13px}.mtl span{flex:1;min-width:0}.mtl small{display:block;font-size:11px;opacity:.75}.mtl b{font:400 14px "Dela Gothic One";color:var(--go);white-space:nowrap}.mtl .ng b{color:#ff8a70}
 .li.sl{padding:5px 10px}.li.sl b{white-space:nowrap}.li .qb{flex:0 0 auto;display:flex;gap:5px}.qb button{padding:7px 10px;font-size:13px}.cp s .gl{width:13px;height:13px;margin:0 1px 0 3px}
 .hvs{flex-wrap:nowrap!important;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}.hvs span{flex:none}
+.gwr{display:flex;flex-direction:column;height:100%}.gwr>.two{flex:1;min-height:0;height:auto}.gwr>.lsb{flex:none}
