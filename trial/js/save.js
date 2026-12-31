@@ -20,6 +20,8 @@ export function setCheat(on) { opt.cheat = on; if (on) { box = clone(real || fre
 export function resetReal() { real = fresh(); wr(KEY, real); }
 let bad = false; export const saveBroken = () => bad;
 export function save() { S.d.at = Date.now(); bad = !(opt.cheat ? wr(CKEY, box) : wr(KEY, real)); if (!opt.cheat) push(); return !bad; }
+// 仲間は300体まで。物語で加わる仲間だけは、いっぱいでも必ず入る
+export const BOXMAX = 300, boxFull = () => S.d.box.length >= BOXMAX;
 export function addMon(id, o = {}) { const d = S.d, u = { u: d.uid++, id, lv: 1, exp: 0, star: 0, eq: {}, ...o }; if (!u.story && !u.rare && !u.iv) { const r = () => Math.round(90 + Math.random() * 20) / 100; u.iv = { hp: r(), atk: r(), def: r(), spd: r() }; } u.sk = roleOf(u) === 'H' ? 'cure' : 'own'; d.box.push(u); d.seen[id] = 2; if (d.team.length < 5) d.team.push(u.u); return u; }
 export const mon = i => S.d.box.find(u => u.u === i); export const team = (k = 'team') => S.d[k].map(mon).filter(Boolean);
 export function addExp(u, e) { let up = 0; if (u.lv >= MAXLV) return 0; u.exp += Math.round(e); while (u.lv < MAXLV && u.exp >= expNext(u.lv)) { u.exp -= expNext(u.lv); u.lv++; up++; } if (u.lv >= MAXLV) u.exp = 0; return up; }
